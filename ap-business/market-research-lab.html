@@ -1,0 +1,606 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Research Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Inter+Tight:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: same lab shell as the Customer Lab. Station tabs and the active station on the left; a live research dashboard and badges on the right (stacks below on phones). */
+:root {
+  --bg: #f3f6f4; --panel: #ffffff; --soft: #ecf2ee; --ink: #16231d; --muted: #566a60; --line: #d4e0d9;
+  --brand: #0f8a6a; --brand-ink: #ffffff; --blue: #2f6fd1; --sun: #e89a12; --rose: #d1465d; --plum: #7a4fd6;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; --f-body: "Inter Tight", "Segoe UI", system-ui, sans-serif; --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace; --r: 14px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1613; --panel: #16211c; --soft: #1c2a24; --ink: #e6f0eb; --muted: #9fb5aa; --line: #2b3d35; --brand: #4fd1a5; --brand-ink: #0e1613; --blue: #7da8ff; --sun: #ffc04d; --rose: #ff7b8f; --plum: #b394ff; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #0e1613; --panel: #16211c; --soft: #1c2a24; --ink: #e6f0eb; --muted: #9fb5aa; --line: #2b3d35; --brand: #4fd1a5; --brand-ink: #0e1613; --blue: #7da8ff; --sun: #ffc04d; --rose: #ff7b8f; --plum: #b394ff; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--ink); margin: 0; }
+body { font-family: var(--f-body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: 16px; padding-block: 20px 48px; display: grid; gap: 16px; }
+header.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px; }
+h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 5.2vw, 50px); line-height: 1; margin: 0; letter-spacing: -.02em; }
+h1 span { color: var(--brand); }
+.sub { margin: 6px 0 0; font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.xp { min-width: 240px; display: grid; gap: 6px; }
+.xp .row { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.xp .row b { color: var(--ink); }
+.bar { height: 12px; border-radius: 6px; background: var(--soft); overflow: hidden; border: 1px solid var(--line); }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--brand), var(--blue)); transition: width .4s; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.layout > main, .layout > aside { min-width: 0; }
+.tbl.wide { min-width: 720px; }
+.tabs { display: grid; gap: 8px; margin-bottom: 12px; }
+.tabgroup { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tabgroup .lbl { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); min-width: 64px; }
+.tab { font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); padding: 6px 12px; display: inline-flex; gap: 8px; align-items: center; }
+.tab .n { font-family: var(--f-mono); font-size: 12px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); }
+.tab.on { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--panel)); }
+.tab.done .n { background: var(--brand); color: var(--brand-ink); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(16px, 3vw, 26px); }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--brand); margin-bottom: 6px; }
+h2 { font-family: var(--f-display); font-weight: 800; font-size: clamp(24px, 3.4vw, 32px); line-height: 1.1; margin: 0 0 8px; text-wrap: balance; }
+h3 { font-size: 17px; margin: 20px 0 8px; }
+p { margin: 0 0 12px; max-width: 72ch; }
+.lead { color: var(--muted); }
+label.f { display: grid; gap: 5px; font-weight: 600; font-size: 14.5px; margin-bottom: 12px; }
+label.f small { font-weight: 400; color: var(--muted); }
+input[type=text], input[type=number], input[type=url], textarea, select { font: inherit; font-size: 15.5px; color: var(--ink); background: var(--panel); border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 11px; width: 100%; min-width: 0; }
+textarea { min-height: 72px; resize: vertical; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chip { font: inherit; font-size: 14px; cursor: pointer; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); padding: 6px 12px; }
+.chip.on { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.tip { border-left: 4px solid var(--sun); background: color-mix(in srgb, var(--sun) 10%, var(--panel)); border-radius: 0 10px 10px 0; padding: 12px 14px; margin: 0 0 14px; }
+.tip b.h { display: block; font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+.ap { border-left-color: var(--plum); background: color-mix(in srgb, var(--plum) 10%, var(--panel)); }
+.data { border: 1.5px dashed var(--line); border-radius: 12px; padding: 14px; margin: 0 0 14px; background: var(--soft); }
+.data .h { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: 6px; display: block; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tbl th, .tbl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl th { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.tbl input, .tbl textarea { font-size: 14px; padding: 6px 8px; }
+.tbl textarea { min-height: 54px; }
+.scroll { overflow-x: auto; }
+.nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.btn { font: inherit; font-weight: 700; cursor: pointer; border-radius: 10px; padding: 10px 16px; background: var(--brand); color: var(--brand-ink); border: 1.5px solid var(--brand); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.small { padding: 6px 12px; font-size: 14px; }
+.q { display: grid; gap: 4px; margin-bottom: 12px; }
+.flag { font-size: 13.5px; }
+.flag.ok { color: var(--brand); }
+.flag.warn { color: var(--sun); }
+.flag.bad { color: var(--rose); }
+.game { border: 1.5px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+.game .scn { font-weight: 600; margin-bottom: 8px; }
+.game .fb { font-size: 14px; margin-top: 8px; }
+.game .fb.ok { color: var(--brand); }
+.game .fb.no { color: var(--rose); }
+.choice.right { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.choice.wrong { border-color: var(--rose); color: var(--rose); }
+.verdicts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.verdict { font: inherit; cursor: pointer; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); padding: 12px; font-weight: 700; }
+.verdict.on[data-v="supported"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--panel)); }
+.verdict.on[data-v="partly"] { border-color: var(--sun); background: color-mix(in srgb, var(--sun) 12%, var(--panel)); }
+.verdict.on[data-v="not"] { border-color: var(--rose); background: color-mix(in srgb, var(--rose) 12%, var(--panel)); }
+.check { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 6px; font-size: 14.5px; }
+.check input { margin-top: 4px; }
+.chartpick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.cp { font: inherit; cursor: pointer; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); padding: 10px 8px; text-align: center; font-size: 13.5px; }
+.cp svg { display: block; margin: 0 auto 6px; width: 48px; height: 36px; }
+.cp.on { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--panel)); }
+.methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.mcard { font: inherit; text-align: left; cursor: pointer; border-radius: 14px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); padding: 12px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.mcard .mi { font-size: 26px; line-height: 1; }
+.mcard span:not(.mi) { font-size: 13.5px; color: var(--muted); }
+.mcard small { font-family: var(--f-mono); font-size: 11px; color: var(--blue); }
+.mcard.on { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--panel)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 20%, transparent); }
+aside { position: sticky; top: 12px; display: grid; gap: 12px; }
+.dash { border: 1.5px solid var(--brand); border-radius: 18px; padding: 16px; background: linear-gradient(160deg, color-mix(in srgb, var(--brand) 14%, var(--panel)), var(--panel) 55%); }
+.dash dl { margin: 0; display: grid; gap: 10px; font-size: 14px; }
+.dash dt { font-family: var(--f-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.dash dd { margin: 0; }
+.dash .empty { color: var(--muted); font-style: italic; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px; text-align: center; }
+.stat b { display: block; font-family: var(--f-mono); font-size: 20px; }
+.stat span { font-size: 11.5px; color: var(--muted); }
+.pill { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--soft); }
+.pill.supported { background: var(--brand); color: var(--brand-ink); }
+.pill.partly { background: var(--sun); color: #1b1300; }
+.pill.not { background: var(--rose); color: #fff; }
+.badges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.badge { text-align: center; border: 1.5px dashed var(--line); border-radius: 12px; padding: 8px 4px; font-size: 11.5px; color: var(--muted); }
+.badge .e { font-size: 22px; display: block; filter: grayscale(1); opacity: .45; }
+.badge.got { border-style: solid; border-color: var(--brand); color: var(--ink); }
+.badge.got .e { filter: none; opacity: 1; }
+.review dt { font-weight: 700; margin-top: 10px; }
+.review dd { margin: 2px 0 0; white-space: pre-wrap; }
+.missing { color: var(--rose); }
+.who { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; max-width: 520px; margin: 14px 0; }
+.print-only { display: none; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+@media (max-width: 940px) { .layout { grid-template-columns: minmax(0, 1fr); } aside { position: static; } .methods { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .grid2, .grid3, .verdicts, .methods { grid-template-columns: 1fr; } .chartpick { grid-template-columns: repeat(2, minmax(0, 1fr)); } .who { grid-template-columns: 1fr; } }
+@media print {
+  :root { --bg: #fff; --panel: #fff; --soft: #f3f3f3; --ink: #111; --muted: #444; --line: #bbb; color-scheme: light; }
+  html, body { background: #fff !important; }
+  .tabs, .nav, .xp, .btn, .noprint, #station, aside { display: none !important; }
+  .layout { grid-template-columns: 1fr; }
+  #reviewPrint { display: block !important; }
+  .print-only { display: block; }
+  .review dt { break-after: avoid; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div><h1>Market Research <span>Lab</span></h1><p class="sub">Business Canvas Project · Topic 2.3 · Tasks 3 and 4</p></div>
+    <div class="xp" aria-live="polite">
+      <div class="row"><span>Lab progress</span><b id="xpText">0%</b></div>
+      <div class="bar"><i id="xpBar"></i></div>
+    </div>
+  </header>
+  <div class="layout">
+    <main>
+      <nav class="tabs" id="tabs" aria-label="Stations"></nav>
+      <section class="card" id="station"></section>
+      <section class="card" id="reviewPrint" hidden></section>
+    </main>
+    <aside>
+      <div class="dash" id="dash" aria-live="polite"></div>
+      <div class="card" style="padding:14px"><div class="eyebrow">Badges</div><div class="badges" id="badges"></div></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const KEY = "apbusMarketResearchLab2";
+// stations 3 and 4 change with the research method the student picks; every branch rejoins at Verdict
+const STATIONS = [
+  { id: "hyp", name: "Feature Hypothesis", badge: "🧪", task: 3 },
+  { id: "method", name: "Choose Your Method", badge: "🧭", task: 3 },
+  { id: "plan", name: "Research Plan", badge: "📝", task: 3 },
+  { id: "collect", name: "Collect Data", badge: "🎙️", task: 3 },
+  { id: "verdict", name: "Verdict and Decision", badge: "⚖️", task: 3 },
+  { id: "market", name: "Market Size and Trends", badge: "🌎", task: 4 },
+  { id: "rivals", name: "Rival Radar", badge: "📡", task: 4 },
+  { id: "opps", name: "Opportunities and Challenges", badge: "🔦", task: 4 },
+  { id: "chart", name: "Chart Prep", badge: "📊", task: 4 },
+  { id: "review", name: "Review and Submit", badge: "🏁", task: 0 },
+];
+const BRANCH = {
+  Interview: { key: "interview", plan: "Interview Protocol", collect: "Field Notes", icon: "🎙️", data: "qualitative" },
+  Survey: { key: "survey", plan: "Survey Builder", collect: "Survey Results", icon: "📋", data: "quantitative" },
+  "Focus group": { key: "focus", plan: "Focus Group Guide", collect: "Focus Group Notes", icon: "🗣️", data: "qualitative" },
+  "A/B test": { key: "ab", plan: "A/B Test Design", collect: "A/B Results", icon: "🆎", data: "quantitative (behavior)" },
+  Observation: { key: "obs", plan: "Observation Plan", collect: "Observation Log", icon: "👀", data: "behavior" },
+  Experiment: { key: "exp", plan: "Experiment Design", collect: "Experiment Results", icon: "🔬", data: "behavior in a controlled setting" },
+};
+const METHOD_INFO = {
+  Interview: "One-on-one conversations. In-depth, qualitative answers to why and how, with follow-up questions.",
+  Survey: "The same questions to many people. Lots of quantitative data that can reflect a population.",
+  "Focus group": "A small group discusses your idea together. In-depth reactions, and people build on each other's ideas.",
+  "A/B test": "Show two versions and measure which gets the better real response. Great for one specific choice.",
+  Observation: "Watch what people actually do in a natural setting, rather than what they say they do.",
+  Experiment: "Change one thing in a controlled setting and measure how behavior changes.",
+};
+const METHODS = [
+  { s: "You want to know whether 200 students at your school would rather have your product in a small or large size.", a: "Survey", why: "Surveys collect a large amount of quantitative data that reflects a population." },
+  { s: "You want to understand in depth why three highly engaged customers stopped using a product like yours.", a: "Interview", why: "Interviews give in-depth qualitative data and allow follow-up questions." },
+  { s: "You want to see which of two flyer designs gets more people to scan your QR code at lunch.", a: "A/B test", why: "A/B tests measure real responses to two viable alternatives." },
+  { s: "You want to watch how shoppers actually move through the snack aisle, not what they say they do.", a: "Observation", why: "Observations capture behavior in a natural environment, rather than opinions." },
+  { s: "You want a small group of potential customers to react to your prototype and build on each other's ideas.", a: "Focus group", why: "Focus groups gather in-depth qualitative reactions from a small group, with discussion." },
+];
+const METHOD_CHOICES = Object.keys(BRANCH);
+const SOURCE_IDEAS = [
+  ["U.S. Census Bureau (census.gov)", "population and household data by age, income, and location"],
+  ["Bureau of Labor Statistics (bls.gov)", "consumer spending, prices, and industry employment"],
+  ["Pew Research Center (pewresearch.org)", "teen and adult behavior, technology use, and attitudes"],
+  ["Trade associations", "industry size and trends, such as the National Retail Federation"],
+  ["Library databases", "ask your librarian about business databases with industry reports"],
+  ["Business news", "articles about competitors from established business publications"],
+];
+const CHARTS = [
+  ["bar", "Bar chart", "Compare individual data points, like prices or ratings of rivals.", '<rect x="4" y="18" width="8" height="16"/><rect x="16" y="8" width="8" height="26"/><rect x="28" y="22" width="8" height="12"/><rect x="40" y="12" width="6" height="22"/>'],
+  ["stacked", "Stacked bar", "Compare totals and the subcategories inside them.", '<rect x="6" y="14" width="10" height="10"/><rect x="6" y="24" width="10" height="10" opacity=".5"/><rect x="20" y="6" width="10" height="14"/><rect x="20" y="20" width="10" height="14" opacity=".5"/><rect x="34" y="18" width="10" height="8"/><rect x="34" y="26" width="10" height="8" opacity=".5"/>'],
+  ["line", "Line graph", "Show a trend over time, like market size by year.", '<polyline points="4,30 16,24 28,26 40,12 46,6" fill="none" stroke="currentColor" stroke-width="3"/>'],
+  ["pie", "Pie chart", "Show part-to-whole, like market share or survey percentages.", '<circle cx="24" cy="18" r="15"/><path d="M24 18 L24 3 A15 15 0 0 1 38 22 Z" opacity=".5"/>'],
+];
+const QTYPES = ["Multiple choice", "Rating scale (1–5)", "Yes / No", "Ranking", "Short answer"];
+
+const blankBranches = () => ({
+  interview: { intro: "", q: ["", "", "", "", ""], practice: "", entries: [{ who: "", match: "", notes: "", quotes: "" }], tallyLabel: "", tally: "", outsider: "" },
+  survey: { audience: "", match: "", sample: "", link: "", q: [{ text: "", type: "" }, { text: "", type: "" }, { text: "", type: "" }, { text: "", type: "" }, { text: "", type: "" }], responses: "", results: [["", ""], ["", ""], ["", ""]], sampleCheck: "", comments: "" },
+  focus: { intro: "", rules: "", show: "", q: ["", "", "", ""], participants: "", match: "", reactions: "", agree: "", quotes: "", tallyLabel: "", tally: "" },
+  ab: { a: "", b: "", diff: "", where: "", measure: "", plannedN: "", aN: "", aYes: "", bN: "", bYes: "", notes: "" },
+  obs: { where: "", when: "", who: "", match: "", behaviors: ["", "", ""], counts: ["", "", ""], duration: "", notes: "", surprise: "" },
+  exp: { question: "", change: "", same: "", measure: "", groups: "", results: [["", ""], ["", ""]], notes: "" },
+});
+const blank = () => ({
+  station: 0, product: "", customer: "", feature: "", featureType: "", hypothesis: "", whyFeature: "",
+  game: {}, method: "", methodWhy: "", br: blankBranches(),
+  verdict: "", verdictWhy: "", decision: "",
+  marketSize: "", customers: "", trend: "", sources: [{ title: "", publisher: "", date: "", url: "", cred: [] }],
+  rivals: [0, 1, 2].map(() => ({ name: "", offer: "", price: "", strengths: "", weaknesses: "", source: "" })),
+  gap: "", challenges: "", pestel: "", dfv: "",
+  chartFinding: "", chartFrom: "", chartType: "", chartData: [["", ""], ["", ""], ["", ""]], chartWhy: "",
+  name: "", period: "",
+});
+let S = load() || blank();
+function load() {
+  try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); if (!v) return null; const b = blank(); return Object.assign(b, v, { br: Object.assign(blankBranches(), v.br || {}) }); }
+  catch (e) { return null; }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const has = (v) => String(v ?? "").trim().length > 0;
+const filled = (...k) => k.every((x) => has(S[x]));
+const B = () => (S.method ? S.br[BRANCH[S.method].key] : null);
+const num = (v) => { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : NaN; };
+const pct = (a, n) => (num(n) > 0 && num(a) >= 0 ? (num(a) / num(n)) * 100 : NaN);
+const gameScore = () => METHODS.filter((m, i) => S.game[i] === m.a).length;
+const okQ = (t) => t.trim().length > 8 && biasCheck(t).level !== "bad";
+const noBad = (list) => list.every((t) => !t.trim() || biasCheck(t).level !== "bad");
+const goodRivals = () => S.rivals.filter((r) => has(r.name) && has(r.strengths) && has(r.weaknesses)).length;
+const goodSources = () => S.sources.filter((s) => has(s.title) && has(s.publisher)).length;
+const goodPoints = () => S.chartData.filter(([l, v]) => has(l) && has(v)).length;
+const stationName = (i) => { const id = STATIONS[i].id; if (S.method && (id === "plan" || id === "collect")) return BRANCH[S.method][id]; return STATIONS[i].name; };
+
+function branchDone(stage) {
+  const b = B(); if (!b) return false;
+  switch (BRANCH[S.method].key) {
+    case "interview": return stage === "plan" ? has(b.intro) && b.q.filter(okQ).length >= 5 && noBad(b.q) : b.entries.some((v) => has(v.who) && has(v.match) && has(v.notes));
+    case "survey": return stage === "plan" ? has(b.audience) && has(b.match) && has(b.sample) && b.q.filter((q) => okQ(q.text) && has(q.type)).length >= 5 && noBad(b.q.map((q) => q.text))
+      : num(b.responses) > 0 && b.results.filter(([q, r]) => has(q) && has(r)).length >= 3 && has(b.sampleCheck);
+    case "focus": return stage === "plan" ? has(b.intro) && has(b.show) && b.q.filter(okQ).length >= 4 && noBad(b.q) : has(b.participants) && has(b.match) && has(b.reactions) && has(b.quotes);
+    case "ab": return stage === "plan" ? has(b.a) && has(b.b) && has(b.diff) && has(b.where) && has(b.measure) : num(b.aN) > 0 && num(b.bN) > 0 && has(b.aYes) && has(b.bYes) && has(b.notes);
+    case "obs": return stage === "plan" ? has(b.where) && has(b.when) && has(b.who) && b.behaviors.filter(has).length >= 3 : b.counts.filter((c, i) => has(c) && has(b.behaviors[i])).length >= 3 && has(b.notes);
+    case "exp": return stage === "plan" ? has(b.question) && has(b.change) && has(b.same) && has(b.measure) : b.results.filter(([c, r]) => has(c) && has(r)).length >= 2 && has(b.notes);
+  }
+}
+function done(i) {
+  switch (STATIONS[i].id) {
+    case "hyp": return filled("product", "customer", "feature", "featureType", "hypothesis");
+    case "method": return Object.keys(S.game).length === METHODS.length && has(S.method) && filled("methodWhy");
+    case "plan": return branchDone("plan");
+    case "collect": return branchDone("collect");
+    case "verdict": return filled("verdict", "verdictWhy", "decision");
+    case "market": return filled("marketSize", "trend") && goodSources() >= 2;
+    case "rivals": return goodRivals() >= 3;
+    case "opps": return filled("gap", "challenges", "dfv");
+    case "chart": return filled("chartFinding", "chartType", "chartWhy") && goodPoints() >= 3;
+    case "review": return STATIONS.slice(0, 9).every((_, k) => done(k)) && filled("name");
+  }
+}
+
+function biasCheck(text) {
+  const t = String(text || "").trim().toLowerCase();
+  if (!t) return { level: "", msg: "" };
+  const leading = [/\b(don'?t|doesn'?t|wouldn'?t|isn'?t|aren'?t|won'?t|shouldn'?t)\s+you\b/, /\bwouldn'?t it\b/, /\bisn'?t it\b/, /\b(love|amazing|awesome|best|terrible|annoying|great idea|obviously|so much better)\b/, /\bagree\b/];
+  if (leading.some((r) => r.test(t))) return { level: "bad", msg: "Leading: this nudges people toward the answer you want. Use neutral wording." };
+  if (/\b(would|will) you (buy|pay|use|purchase)\b/.test(t)) return { level: "warn", msg: "People are bad at predicting what they'd buy. Ask about what they do now, or have them choose between real options." };
+  if (/^(do|does|did|is|are|was|were|would|will|can|could|have|has|should)\b/.test(t)) return { level: "warn", msg: "Yes/no question. Fine for counting, but pair it with a question that asks how, what, or why." };
+  if (/^(how|what|why|tell me|describe|walk me|when|where|which|rate|rank|on a scale)\b/.test(t)) return { level: "ok", msg: "Neutral and useful. Nice." };
+  return { level: "ok", msg: "Looks neutral. Make sure it gets a useful answer, not just one word." };
+}
+const flagIcon = (l) => (l === "ok" ? "✅ " : l === "warn" ? "⚠️ " : l === "bad" ? "🚩 " : "");
+
+/* ---------- sidebar ---------- */
+function renderSide() {
+  const v = S.verdict ? `<span class="pill ${S.verdict}">${{ supported: "Supported", partly: "Partly supported", not: "Not supported" }[S.verdict]}</span>` : '<span class="empty">not tested yet</span>';
+  $("dash").innerHTML = `<div class="eyebrow">Research dashboard</div><dl>
+    <div><dt>Product</dt><dd>${has(S.product) ? esc(S.product) : '<span class="empty">not set</span>'}</dd></div>
+    <div><dt>Feature hypothesis</dt><dd>${has(S.hypothesis) ? esc(S.hypothesis) : '<span class="empty">not written yet</span>'}</dd></div>
+    <div><dt>Research method</dt><dd>${S.method ? `${BRANCH[S.method].icon} ${esc(S.method)}` : '<span class="empty">not chosen</span>'}</dd></div>
+    <div><dt>Verdict</dt><dd>${v}</dd></div></dl>
+    <div class="stats"><div class="stat"><b>${gameScore()}/${METHODS.length}</b><span>matcher</span></div><div class="stat"><b>${goodSources()}</b><span>sources</span></div><div class="stat"><b>${goodRivals()}</b><span>rivals</span></div></div>`;
+  $("badges").innerHTML = STATIONS.map((s, i) => `<div class="badge${done(i) ? " got" : ""}"><span class="e" aria-hidden="true">${s.badge}</span>${esc(stationName(i))}</div>`).join("");
+  const p = Math.round((STATIONS.filter((_, i) => done(i)).length / STATIONS.length) * 100);
+  $("xpText").textContent = p + "%"; $("xpBar").style.width = p + "%";
+  $("tabs").querySelectorAll(".tab").forEach((b) => { const i = +b.dataset.i; b.classList.toggle("done", !!done(i)); b.querySelector(".n").textContent = done(i) ? "✓" : i + 1; });
+}
+function renderTabs() {
+  const btn = (s, i) => `<button class="tab${i === S.station ? " on" : ""}${done(i) ? " done" : ""}" data-i="${i}" aria-current="${i === S.station ? "step" : "false"}"><span class="n">${done(i) ? "✓" : i + 1}</span>${esc(stationName(i))}</button>`;
+  const group = (label, t) => `<div class="tabgroup"><span class="lbl">${label}</span>${STATIONS.map((s, i) => (s.task === t ? btn(s, i) : "")).join("")}</div>`;
+  $("tabs").innerHTML = group("Task 3", 3) + group("Task 4", 4) + group("Finish", 0);
+  $("tabs").querySelectorAll(".tab").forEach((b) => (b.onclick = () => go(+b.dataset.i)));
+}
+function go(i) { S.station = Math.max(0, Math.min(STATIONS.length - 1, i)); save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+
+/* ---------- field helpers: data-k = top-level key, data-p = dotted path into S ---------- */
+const val = (path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), S);
+const area = (k, label, hint = "", rows = 3) => `<label class="f">${label}${hint ? ` <small>${hint}</small>` : ""}<textarea data-p="${k}" rows="${rows}">${esc(val(k))}</textarea></label>`;
+const text = (k, label, hint = "") => `<label class="f">${label}${hint ? ` <small>${hint}</small>` : ""}<input type="text" data-p="${k}" value="${esc(val(k))}"></label>`;
+const tip = (h, body, cls = "") => `<div class="tip ${cls}"><b class="h">${h}</b>${body}</div>`;
+const nav = () => `<div class="nav"><button class="btn ghost" id="prevBtn" ${S.station === 0 ? "disabled" : ""}>← Back</button><button class="btn" id="nextBtn">${S.station === STATIONS.length - 2 ? "Review my lab →" : "Next station →"}</button></div>`;
+const chip = (group, v, on) => `<button class="chip${on ? " on" : ""}" data-chip="${group}" data-val="${esc(v)}">${esc(v)}</button>`;
+const qList = (path, label) => val(path).map((q, i) => { const b = biasCheck(q); return `<div class="q"><label class="f" style="margin:0">${label} ${i + 1}<input type="text" data-p="${path}.${i}" data-bias="${path}.${i}" value="${esc(q)}"></label><span class="flag ${b.level}" data-flag="${path}.${i}">${flagIcon(b.level)}${esc(b.msg)}</span></div>`; }).join("") + `<button class="btn ghost small" data-push="${path}">+ Add another</button>`;
+const needMethod = () => `<div class="eyebrow">Task 3</div><h2>Choose a method first</h2><p class="lead">This page builds itself around the research method you choose. Go back to <b>Choose Your Method</b> and pick one.</p><div class="nav"><button class="btn" id="toMethod">← Choose my method</button></div>`;
+const matchTip = () => tip("Who counts", `Everyone in your research should match your <b>target customer profile</b>${has(S.customer) ? ` (<b>${esc(S.customer)}</b>)` : ""}. Data from the wrong people can't test your hypothesis.`);
+
+/* ---------- branch pages ---------- */
+const PLAN = {
+  interview: () => `<p class="lead">A protocol is your script: how you'll open the interview and the questions you'll ask. Ask everyone the same questions so your findings can be compared.</p>${matchTip()}
+    ${area("br.interview.intro", "Your opening", "introduce yourself, explain the project, ask permission to take notes or record", 3)}
+    <h3>Questions that test your feature hypothesis (at least 5)</h3>
+    ${tip("Unbiased questions get honest answers", "\"Walk me through how you ___ now.\" · \"What's frustrating about the options you use?\" · \"If you had to choose between ___ and ___, which would you pick, and why?\"")}
+    ${qList("br.interview.q", "Question")}
+    <h3>Practice run</h3>${area("br.interview.practice", "Do a mock interview with a partner. What did you change afterward? (optional)", "", 2)}`,
+  survey: () => `<p class="lead">Surveys collect the same answers from many people, which gives you numbers you can analyze and chart. Build yours in Google Forms, then record the plan here.</p>${matchTip()}
+    <div class="grid2">${text("br.survey.audience", "Who will take your survey?", "where and how you'll send it")}${text("br.survey.match", "How do they match your target customer?")}</div>
+    <div class="grid2">${text("br.survey.sample", "How many responses are you aiming for?", "more responses = more reliable data")}${text("br.survey.link", "Survey link (optional)", "your Google Form")}</div>
+    ${tip("Avoid skewed data", "A good sample is big enough and made of the right people. Ten friends who already like your idea won't tell you much about your whole market. Keep wording neutral, and give balanced answer choices (for example, both positive and negative options).")}
+    <h3>Survey questions (at least 5)</h3>
+    ${S.br.survey.q.map((q, i) => { const b = biasCheck(q.text); return `<div class="q"><div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><label class="f" style="margin:0">Question ${i + 1}<input type="text" data-p="br.survey.q.${i}.text" data-bias="br.survey.q.${i}.text" value="${esc(q.text)}"></label>
+      <label class="f" style="margin:0">Answer type<select data-p="br.survey.q.${i}.type"><option value="">Choose…</option>${QTYPES.map((t) => `<option ${q.type === t ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>
+      <span class="flag ${b.level}" data-flag="br.survey.q.${i}.text">${flagIcon(b.level)}${esc(b.msg)}</span></div>`; }).join("")}
+    <button class="btn ghost small" data-pushq="1">+ Add another question</button>`,
+  focus: () => `<p class="lead">A focus group is a small group (usually 4 to 8 people) who react to your idea together. You'll run the discussion like a host, so plan it carefully.</p>${matchTip()}
+    ${area("br.focus.intro", "Your opening", "welcome, purpose, permission to take notes or record", 2)}
+    ${area("br.focus.rules", "Ground rules (optional)", "e.g., there are no wrong answers; one person speaks at a time", 2)}
+    ${area("br.focus.show", "What will you show or describe to the group?", "a sketch, prototype, sample, or description of the feature", 2)}
+    <h3>Discussion questions (at least 4)</h3>
+    ${tip("Get the group talking", "Start broad (\"How do you usually ___?\"), then narrow to your feature (\"What's your first reaction to ___?\"). Ask follow-ups like \"Does anyone see it differently?\"")}
+    ${qList("br.focus.q", "Question")}`,
+  ab: () => `<p class="lead">An A/B test shows two versions to similar groups of people and measures which one gets the better <b>real</b> response. Change only <b>one thing</b>, so you know what caused the difference.</p>${matchTip()}
+    <div class="grid2">${area("br.ab.a", "Version A", "describe it", 2)}${area("br.ab.b", "Version B", "describe it", 2)}</div>
+    ${text("br.ab.diff", "The ONE thing that's different between A and B")}
+    ${area("br.ab.where", "Where and how will people see each version?", "e.g., two flyers on different days, two social posts, two table displays", 2)}
+    ${text("br.ab.measure", "What response will you count?", "scans, sign-ups, taste-test picks, purchases")}
+    ${text("br.ab.plannedN", "About how many people will see each version? (optional)")}`,
+  obs: () => `<p class="lead">An observation records what people actually <b>do</b>, not what they say. Decide in advance exactly what you'll count, so your data is consistent.</p>${matchTip()}
+    <div class="grid2">${text("br.obs.where", "Where will you observe?")}${text("br.obs.when", "When, and for how long?")}</div>
+    <div class="grid2">${text("br.obs.who", "Who will you watch?")}${text("br.obs.match", "How do they match your target customer? (optional)")}</div>
+    <h3>Behaviors you'll count (at least 3)</h3>
+    ${tip("Make them countable", "Good: \"picks up a snack and puts it back,\" \"checks the price,\" \"buys a drink.\" Too vague: \"seems interested.\"")}
+    ${S.br.obs.behaviors.map((b, i) => `<label class="f">Behavior ${i + 1}<input type="text" data-p="br.obs.behaviors.${i}" value="${esc(b)}"></label>`).join("")}
+    <button class="btn ghost small" data-pushobs="1">+ Add another behavior</button>`,
+  exp: () => `<p class="lead">An experiment changes <b>one thing</b> in a controlled setting and measures what happens. Everything else stays the same, so the change you made is the only explanation for the results.</p>${matchTip()}
+    ${area("br.exp.question", "What question is your experiment answering?", "", 2)}
+    ${text("br.exp.change", "What will you change? (the variable)")}
+    ${text("br.exp.same", "What will you keep the same?")}
+    ${text("br.exp.measure", "What will you measure?", "a number you can record for each condition")}
+    ${text("br.exp.groups", "Who are the participants, and how will you split them? (optional)")}`,
+};
+const COLLECT = {
+  interview: () => `<p class="lead">Interview at least one real person who matches your target customer profile. Record what they actually said, not what you hoped they'd say.</p>
+    ${tip("Good notes are specific", "Write exact quotes, numbers (\"she buys snacks 4 times a week\"), and moments of hesitation or excitement. Lukewarm or negative answers are valuable data.")}
+    ${S.br.interview.entries.map((v, i) => `<div class="data"><span class="h">Interview ${i + 1}</span>
+      <div class="grid2">${text(`br.interview.entries.${i}.who`, "Who you interviewed", "first name or initials, age, role")}${text(`br.interview.entries.${i}.match`, "How they match your profile", "a demographic and a psychographic match")}</div>
+      ${area(`br.interview.entries.${i}.notes`, "Notes on their answers", "", 4)}${area(`br.interview.entries.${i}.quotes`, "Best direct quotes", "word for word", 2)}</div>`).join("")}
+    <button class="btn ghost small" data-pushentry="1">+ Add another interview</button>
+    <h3>Optional: count it</h3>
+    <div class="grid2">${text("br.interview.tallyLabel", "What you counted", "e.g., preferred the app vs. paper")}${text("br.interview.tally", "Results", "e.g., App 7, Paper 3")}</div>
+    ${area("br.interview.outsider", "Optional extension: interview someone OUTSIDE your target segment. How did their answers compare?", "", 2)}`,
+  survey: () => { const b = S.br.survey; return `<p class="lead">Summarize what your survey found. Use numbers and percentages wherever you can.</p>
+    ${text("br.survey.responses", "Total responses collected")}
+    <h3>Key result for each question (at least 3)</h3>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Question</th><th>Result</th></tr></thead><tbody>
+    ${b.results.map(([q, r], i) => `<tr><td><input type="text" data-p="br.survey.results.${i}.0" value="${esc(q)}" aria-label="Question ${i + 1}" placeholder="${esc((b.q[i] || {}).text || "Question")}"></td><td><input type="text" data-p="br.survey.results.${i}.1" value="${esc(r)}" aria-label="Result ${i + 1}" placeholder="e.g., 18 of 30 (60%) chose..."></td></tr>`).join("")}
+    </tbody></table></div><p style="margin-top:10px"><button class="btn ghost small" data-pushres="survey">+ Add another result</button></p>
+    <div class="data"><span class="h">Percent helper</span><div class="grid2"><label class="f">Number who chose an answer<input type="text" id="pcA"></label><label class="f">Total responses<input type="text" id="pcN" value="${esc(b.responses)}"></label></div><div id="pcOut" style="font-family:var(--f-mono)">Enter both numbers.</div></div>
+    ${area("br.survey.sampleCheck", "Sample check: were there enough responses, from the right people, to trust these results?", "be honest about any weaknesses", 2)}
+    ${area("br.survey.comments", "Standout comments from open-ended answers (optional)", "", 2)}`; },
+  focus: () => `<p class="lead">Record what happened in your focus group, including where people agreed and where they didn't.</p>
+    <div class="grid2">${text("br.focus.participants", "How many participants?", "and who they were")}${text("br.focus.match", "How did they match your target customer?")}</div>
+    ${area("br.focus.reactions", "Main reactions to your feature", "", 3)}
+    ${area("br.focus.agree", "Where did people agree, and where did they disagree? (optional)", "", 2)}
+    ${area("br.focus.quotes", "Best direct quotes", "word for word", 2)}
+    <h3>Optional: count it</h3>
+    <div class="grid2">${text("br.focus.tallyLabel", "What you counted", "e.g., liked the feature")}${text("br.focus.tally", "Results", "e.g., 5 of 6")}</div>`,
+  ab: () => { const b = S.br.ab, ra = pct(b.aYes, b.aN), rb = pct(b.bYes, b.bN); return `<p class="lead">Record how many people saw each version and how many responded the way you were measuring${has(b.measure) ? ` (<b>${esc(b.measure)}</b>)` : ""}.</p>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Version</th><th>People who saw it</th><th>People who responded</th><th>Response rate</th></tr></thead><tbody>
+    <tr><td><b>A</b></td><td><input type="text" data-p="br.ab.aN" value="${esc(b.aN)}" aria-label="Version A total"></td><td><input type="text" data-p="br.ab.aYes" value="${esc(b.aYes)}" aria-label="Version A responses"></td><td id="rateA">${isFinite(ra) ? ra.toFixed(1) + "%" : "–"}</td></tr>
+    <tr><td><b>B</b></td><td><input type="text" data-p="br.ab.bN" value="${esc(b.bN)}" aria-label="Version B total"></td><td><input type="text" data-p="br.ab.bYes" value="${esc(b.bYes)}" aria-label="Version B responses"></td><td id="rateB">${isFinite(rb) ? rb.toFixed(1) + "%" : "–"}</td></tr>
+    </tbody></table></div><p id="abWinner" style="margin-top:10px;font-weight:700">${abWinner()}</p>
+    ${area("br.ab.notes", "What did you notice? Anything that might have affected the results?", "e.g., weather, time of day, who walked by", 3)}`; },
+  obs: () => { const b = S.br.obs; return `<p class="lead">Record your tally for each behavior, plus anything that surprised you.</p>
+    ${text("br.obs.duration", "When and how long you actually observed (optional)")}
+    <div class="scroll"><table class="tbl"><thead><tr><th>Behavior</th><th>Count</th></tr></thead><tbody>
+    ${b.behaviors.map((bh, i) => `<tr><td>${has(bh) ? esc(bh) : `<i style="color:var(--muted)">Behavior ${i + 1} (set it on the plan page)</i>`}</td><td><input type="text" data-p="br.obs.counts.${i}" value="${esc(b.counts[i] || "")}" aria-label="Count for behavior ${i + 1}"></td></tr>`).join("")}
+    </tbody></table></div>
+    ${area("br.obs.notes", "What did you notice about how people behaved?", "", 3)}
+    ${area("br.obs.surprise", "What surprised you? (optional)", "", 2)}`; },
+  exp: () => { const b = S.br.exp; return `<p class="lead">Record the result for each condition you tested${has(b.measure) ? `, measured as <b>${esc(b.measure)}</b>` : ""}.</p>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Condition</th><th>Result</th></tr></thead><tbody>
+    ${b.results.map(([c, r], i) => `<tr><td><input type="text" data-p="br.exp.results.${i}.0" value="${esc(c)}" aria-label="Condition ${i + 1}"></td><td><input type="text" data-p="br.exp.results.${i}.1" value="${esc(r)}" aria-label="Result ${i + 1}"></td></tr>`).join("")}
+    </tbody></table></div><p style="margin-top:10px"><button class="btn ghost small" data-pushres="exp">+ Add another condition</button></p>
+    ${area("br.exp.notes", "What happened? Anything that might have affected the results?", "", 3)}`; },
+};
+function abWinner() {
+  const b = S.br.ab, ra = pct(b.aYes, b.aN), rb = pct(b.bYes, b.bN);
+  if (!isFinite(ra) || !isFinite(rb)) return "Fill in both rows to compare.";
+  if (Math.abs(ra - rb) < 0.05) return "It's a tie.";
+  return `Version ${ra > rb ? "A" : "B"} won by ${Math.abs(ra - rb).toFixed(1)} percentage points.`;
+}
+
+const VIEWS = {
+  hyp: () => `<div class="eyebrow">Task 3 · Station 1</div><h2>Feature Hypothesis</h2>
+    <p class="lead">Before a business invests in a feature, it tests whether customers actually want it. Fast-food chains pilot new menu items in a few stores, and tech companies beta-test apps with a small group. Your turn: what feature do you <em>think</em> your target customers want?</p>
+    <div class="grid2">${text("product", "Your product")}${text("customer", "Your target customer", "from your Customer Lab profile")}</div>
+    ${text("feature", "The feature you want to test", "one specific feature")}
+    <div class="f" style="font-weight:600;font-size:14.5px;margin-bottom:6px">What kind of feature is it?</div>
+    <div class="chips">${["Attribute (size, color, quality, flavor)", "Functionality (what it does)", "User experience (how it feels to use)"].map((v) => chip("featureType", v, S.featureType === v)).join("")}</div>
+    ${tip("Write a testable hypothesis", "Use an If/then frame that names a customer preference and the response you predict. Example: <em>\"If customers value convenience, then offering a mobile app will increase their interest in the product.\"</em>")}
+    ${area("hypothesis", "My feature hypothesis", "If customers [value or need ___], then [feature] will [increase interest, purchases, or satisfaction]", 2)}
+    ${area("whyFeature", "What makes you think this? (optional)", "evidence from Part 1, your customer profile, or your own observations", 2)}${nav()}`,
+
+  method: () => `<div class="eyebrow">Task 3 · Station 2</div><h2>Choose Your Method</h2>
+    <p class="lead">Researchers pick a method based on the kind of data they need. Warm up by matching each situation to the best method, then choose the one you'll use.</p>
+    ${METHODS.map((m, i) => { const pick = S.game[i]; return `<div class="game"><div class="scn">${i + 1}. ${esc(m.s)}</div><div class="chips" style="margin:0">${METHOD_CHOICES.map((c) => `<button class="chip choice${pick ? (c === m.a ? " right" : c === pick ? " wrong" : "") : ""}" data-game="${i}" data-val="${c}" ${pick ? "disabled" : ""}>${c}</button>`).join("")}</div>${pick ? `<div class="fb ${pick === m.a ? "ok" : "no"}">${pick === m.a ? "Correct. " : `Best answer: ${m.a}. `}${esc(m.why)}</div>` : ""}</div>`; }).join("")}
+    <p><b>Score: ${gameScore()} / ${METHODS.length}</b></p>
+    <h3>Pick your primary research method</h3>
+    <p class="lead" style="font-size:15px">Your next two stations will be built around this choice. You can switch later; your work for each method is saved.</p>
+    <div class="methods">${METHOD_CHOICES.map((c) => `<button class="mcard${S.method === c ? " on" : ""}" data-method="${c}"><span class="mi" aria-hidden="true">${BRANCH[c].icon}</span><b>${c}</b><span>${esc(METHOD_INFO[c])}</span><small>Data: ${BRANCH[c].data}</small></button>`).join("")}</div>
+    ${area("methodWhy", "Why does this method fit your hypothesis?", "think about the kind of data you need: numbers (how many, how often) or explanations (why, how), opinions or real behavior", 2)}${nav()}`,
+
+  plan: () => { if (!S.method) return needMethod(); const br = BRANCH[S.method];
+    return `<div class="eyebrow">Task 3 · Station 3 · ${esc(S.method)} path</div><h2>${br.icon} ${br.plan}</h2>${PLAN[br.key]()}${nav()}`; },
+  collect: () => { if (!S.method) return needMethod(); const br = BRANCH[S.method];
+    return `<div class="eyebrow">Task 3 · Station 4 · ${esc(S.method)} path</div><h2>${br.icon} ${br.collect}</h2>${COLLECT[br.key]()}${nav()}`; },
+
+  verdict: () => `<div class="eyebrow">Task 3 · Station 5</div><h2>Verdict and Decision</h2>
+    <p class="lead">Compare what your ${S.method ? esc(S.method.toLowerCase()) : "research"} found to your hypothesis:<br><b>${has(S.hypothesis) ? esc(S.hypothesis) : "(write your hypothesis in Station 1)"}</b></p>
+    <div class="verdicts">${[["supported", "✅ Supported"], ["partly", "🤔 Partly supported"], ["not", "❌ Not supported"]].map(([v, l]) => `<button class="verdict${S.verdict === v ? " on" : ""}" data-v="${v}">${l}</button>`).join("")}</div>
+    ${area("verdictWhy", "What evidence led to your verdict?", "cite specific numbers, quotes, or behaviors from your data", 3)}
+    ${area("decision", "What decision did you make about your product's features because of this evidence?", "keep, change, add, or drop a feature, and name the evidence behind it", 3)}
+    ${tip("AP Exam connection", "On exam day you may be asked to explain how hypothesis testing informed a decision. A strong answer names <b>your hypothesis, your research method, a specific piece of evidence, and a specific decision</b>. \"People liked it\" doesn't count as evidence; \"7 of 10 people chose the app\" does.", "ap")}${nav()}`,
+
+  market: () => `<div class="eyebrow">Task 4 · Station 6</div><h2>Market Size and Trends</h2>
+    <p class="lead">Now switch to published research. <b>Secondary-source research</b> uses data someone else already collected, which is usually faster and cheaper than collecting it all yourself.</p>
+    <div class="data"><span class="h">Where to look</span><table class="tbl"><tbody>${SOURCE_IDEAS.map(([s, d]) => `<tr><td><b>${esc(s)}</b></td><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div>
+    ${area("marketSize", "How big is your market?", "in dollars, in number of potential customers, or both; include where you found it", 2)}
+    ${text("customers", "Number of potential customers in your area (optional)", "e.g., students at your school, teens in your city")}
+    ${area("trend", "What's the trend? Is this market growing, shrinking, or changing?", "include a number if you can", 2)}
+    <h3>Your sources (at least 2)</h3>
+    ${S.sources.map((s, i) => `<div class="data"><span class="h">Source ${i + 1}</span>
+      <div class="grid2">${text(`sources.${i}.title`, "Title")}${text(`sources.${i}.publisher`, "Publisher or organization")}${text(`sources.${i}.date`, "Date published")}${text(`sources.${i}.url`, "Link")}</div>
+      <div style="font-weight:600;font-size:14.5px;margin-bottom:6px">Credibility check</div>
+      ${[["who", "A government agency, research group, trade association, or established publication"], ["recent", "Published in the last few years"], ["data", "Shows where its numbers came from"], ["bias", "Not just trying to sell me something"]].map(([k, l]) => `<label class="check"><input type="checkbox" data-cred="${i}" data-val="${k}" ${s.cred.includes(k) ? "checked" : ""}>${l}</label>`).join("")}</div>`).join("")}
+    <button class="btn ghost small" id="addSource">+ Add another source</button>${nav()}`,
+
+  rivals: () => `<div class="eyebrow">Task 4 · Station 7</div><h2>Rival Radar</h2>
+    <p class="lead">Who else is solving this problem? List at least <b>three competitors</b>. Include <b>direct</b> rivals (similar products) and <b>indirect</b> ones (different products that meet the same need, like a vending machine competing with a snack delivery service).</p>
+    <div class="scroll"><table class="tbl wide"><thead><tr><th>Competitor</th><th>What they offer</th><th>Price</th><th>Strengths</th><th>Weaknesses</th><th>Source</th></tr></thead><tbody>
+    ${S.rivals.map((r, i) => `<tr>${["name", "offer", "price", "strengths", "weaknesses", "source"].map((f) => f === "strengths" || f === "weaknesses" ? `<td><textarea data-p="rivals.${i}.${f}" aria-label="${f} for competitor ${i + 1}">${esc(r[f])}</textarea></td>` : `<td><input type="text" data-p="rivals.${i}.${f}" value="${esc(r[f])}" aria-label="${f} for competitor ${i + 1}"></td>`).join("")}</tr>`).join("")}
+    </tbody></table></div>
+    <p style="margin-top:10px"><button class="btn ghost small" id="addRival">+ Add another competitor</button></p>
+    ${tip("Look for patterns", "Do rivals all charge about the same? Is there a customer they all ignore? Check reviews: what do customers complain about? Those complaints can become your advantage.")}${nav()}`,
+
+  opps: () => `<div class="eyebrow">Task 4 · Station 8</div><h2>Opportunities and Challenges</h2>
+    <p class="lead">Put your research together. What does the market tell you about your idea's chances?</p>
+    ${area("gap", "Opportunity: what gap or unmet need did your research reveal?", "use evidence from your rival table or sources", 3)}
+    ${area("challenges", "Challenges: what could make this market hard to enter?", "strong rivals, low prices, small market, etc.", 3)}
+    ${area("pestel", "Which PESTEL factor could affect your market? (optional)", "political, economic, social, technological, environmental, or legal", 2)}
+    ${tip("Desirable, feasible, viable", "A product is <b>desirable</b> when it creates value for customers, <b>feasible</b> when you have the resources, technology, and time to make it, and <b>viable</b> when it can make a profit.")}
+    ${area("dfv", "Based on your research so far, is your idea desirable, feasible, and viable? Explain each.", "", 4)}${nav()}`,
+
+  chart: () => `<div class="eyebrow">Task 4 · Station 9</div><h2>Chart Prep</h2>
+    <p class="lead">Next assignment, you'll build a data visualization. Today, pick the finding you want to show and organize the numbers.${S.method ? ` Your ${esc(BRANCH[S.method].collect.toLowerCase())} or your market research are both good sources.` : ""}</p>
+    ${area("chartFinding", "The key finding you want to show", "one sentence: what should someone learn from your chart?", 2)}
+    <div class="f" style="font-weight:600;font-size:14.5px;margin-bottom:6px">Where does the data come from?</div>
+    <div class="chips">${["Task 3: my primary research", "Task 4: my secondary research"].map((v) => chip("chartFrom", v, S.chartFrom === v)).join("")}</div>
+    <div class="f" style="font-weight:600;font-size:14.5px;margin-bottom:6px">Pick a chart type</div>
+    <div class="chartpick">${CHARTS.map(([k, n, d, svg]) => `<button class="cp${S.chartType === k ? " on" : ""}" data-chart="${k}"><svg viewBox="0 0 50 36" fill="currentColor" aria-hidden="true">${svg}</svg><b>${n}</b><br><small>${d}</small></button>`).join("")}</div>
+    <h3>Your data (at least 3 data points)</h3>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Label</th><th>Value</th></tr></thead><tbody>
+    ${S.chartData.map(([l, v], i) => `<tr><td><input type="text" data-p="chartData.${i}.0" value="${esc(l)}" aria-label="Label ${i + 1}"></td><td><input type="text" data-p="chartData.${i}.1" value="${esc(v)}" aria-label="Value ${i + 1}"></td></tr>`).join("")}
+    </tbody></table></div>
+    <p style="margin-top:10px"><button class="btn ghost small" id="addPoint">+ Add a data point</button></p>
+    ${area("chartWhy", "Why is this chart type the best fit for your finding?", "comparison, parts of a whole, trend over time, or subcategories?", 2)}${nav()}`,
+
+  review: () => {
+    const missing = STATIONS.slice(0, 9).map((s, i) => (done(i) ? null : stationName(i))).filter(Boolean);
+    return `<div class="eyebrow">Wrap-up</div><h2>Review and Submit</h2>
+      ${missing.length ? tip("Almost there", "Finish these stations before you submit: <b>" + missing.map(esc).join(", ") + "</b>.") : tip("Lab complete", "Every station is done. Add your name and period, then save your PDF.")}
+      <div class="who noprint">${text("name", "Name")}${text("period", "Period")}</div>
+      <div class="nav noprint"><button class="btn ghost" id="prevBtn">← Back</button><span><button class="btn ghost" id="resetBtn">Start over</button> <button class="btn" id="printBtn">Print / Save as PDF</button></span></div>
+      <p class="noprint" id="printNote" style="color:var(--rose)" hidden>Type your name before saving your PDF.</p>
+      <div id="reviewBody">${reviewBody()}</div>`;
+  },
+};
+
+function branchReview() {
+  if (!S.method) return [["Research", ""]];
+  const b = B(), opt = (v) => (has(v) ? v : "(optional)");
+  const qs = (list, label = "Question") => list.filter((x) => has(x)).map((x, i) => [`${label} ${i + 1}`, x]);
+  switch (BRANCH[S.method].key) {
+    case "interview": return [["Opening", b.intro], ...qs(b.q), ["Practice changes", opt(b.practice)],
+      ...b.entries.filter((v) => has(v.who) || has(v.notes)).flatMap((v, i) => [[`Interview ${i + 1}: who`, v.who], [`Interview ${i + 1}: profile match`, v.match], [`Interview ${i + 1}: notes`, v.notes], [`Interview ${i + 1}: quotes`, opt(v.quotes)]]),
+      ["Tally", has(b.tally) ? `${b.tallyLabel}: ${b.tally}` : "(optional)"], ["Outside-the-segment interview", opt(b.outsider)]];
+    case "survey": return [["Audience", b.audience], ["Profile match", b.match], ["Target sample size", b.sample], ["Survey link", opt(b.link)],
+      ...b.q.filter((q) => has(q.text)).map((q, i) => [`Question ${i + 1}${q.type ? " (" + q.type + ")" : ""}`, q.text]),
+      ["Total responses", b.responses], ...b.results.filter(([q, r]) => has(q) || has(r)).map(([q, r]) => [q || "Result", r]), ["Sample check", b.sampleCheck], ["Standout comments", opt(b.comments)]];
+    case "focus": return [["Opening", b.intro], ["Ground rules", opt(b.rules)], ["What we showed", b.show], ...qs(b.q),
+      ["Participants", b.participants], ["Profile match", b.match], ["Main reactions", b.reactions], ["Agreement and disagreement", opt(b.agree)], ["Quotes", b.quotes], ["Tally", has(b.tally) ? `${b.tallyLabel}: ${b.tally}` : "(optional)"]];
+    case "ab": { const ra = pct(b.aYes, b.aN), rb = pct(b.bYes, b.bN);
+      return [["Version A", b.a], ["Version B", b.b], ["The one difference", b.diff], ["Where and how", b.where], ["Response measured", b.measure],
+        ["Version A results", has(b.aN) ? `${b.aYes} of ${b.aN}${isFinite(ra) ? ` (${ra.toFixed(1)}%)` : ""}` : ""], ["Version B results", has(b.bN) ? `${b.bYes} of ${b.bN}${isFinite(rb) ? ` (${rb.toFixed(1)}%)` : ""}` : ""],
+        ["Outcome", isFinite(ra) && isFinite(rb) ? abWinner() : ""], ["Notes", b.notes]]; }
+    case "obs": return [["Where", b.where], ["When", b.when], ["Who", b.who], ["Profile match", opt(b.match)], ["Time observed", opt(b.duration)],
+      ...b.behaviors.map((bh, i) => (has(bh) ? [`Count: ${bh}`, b.counts[i] || ""] : null)).filter(Boolean), ["What I noticed", b.notes], ["Surprises", opt(b.surprise)]];
+    case "exp": return [["Question", b.question], ["What I changed", b.change], ["What I kept the same", b.same], ["What I measured", b.measure], ["Participants and groups", opt(b.groups)],
+      ...b.results.filter(([c, r]) => has(c) || has(r)).map(([c, r]) => [c || "Condition", r]), ["Notes", b.notes]];
+  }
+}
+function reviewBody() {
+  const sec = (title, rows) => `<h3>${title}</h3><dl class="review">${rows.map(([l, v]) => `<dt>${esc(l)}</dt><dd>${has(v) ? esc(v) : '<span class="missing">Missing</span>'}</dd>`).join("")}</dl>`;
+  const opt = (v) => (has(v) ? v : "(optional)");
+  const verdictLabel = { supported: "Supported", partly: "Partly supported", not: "Not supported" }[S.verdict] || "";
+  const sources = S.sources.filter((s) => has(s.title)).map((s, i) => [`Source ${i + 1}`, `${s.title}. ${s.publisher}${s.date ? ", " + s.date : ""}${s.url ? ". " + s.url : ""} (credibility checks: ${s.cred.length}/4)`]);
+  const rivals = S.rivals.filter((r) => has(r.name)).map((r) => [r.name, `Offers: ${r.offer || "-"} · Price: ${r.price || "-"}\nStrengths: ${r.strengths || "-"}\nWeaknesses: ${r.weaknesses || "-"}\nSource: ${r.source || "-"}`]);
+  const chartName = (CHARTS.find((c) => c[0] === S.chartType) || [])[1] || "";
+  return `<h2 style="font-size:22px;margin-top:6px">Task 3: Research findings on customer preferences</h2>` +
+    sec("Hypothesis", [["Product", S.product], ["Target customer", S.customer], ["Feature tested", `${S.feature}${S.featureType ? " (" + S.featureType.split(" (")[0] + ")" : ""}`], ["Feature hypothesis", S.hypothesis], ["Why I thought so", opt(S.whyFeature)]]) +
+    sec("Research method", [["Method Matcher score", `${gameScore()} / ${METHODS.length}`], ["Primary research method", S.method], ["Why this method", S.methodWhy]]) +
+    sec(S.method ? `${BRANCH[S.method].plan} and ${BRANCH[S.method].collect}` : "Research plan and data", branchReview()) +
+    sec("Verdict and decision", [["Verdict", verdictLabel], ["Evidence", S.verdictWhy], ["Decision", S.decision]]) +
+    `<h2 style="font-size:22px;margin-top:22px">Task 4: Research findings on the competitive landscape</h2>` +
+    sec("Market", [["Market size", S.marketSize], ["Potential customers nearby", opt(S.customers)], ["Trend", S.trend]].concat(sources.length ? sources : [["Sources", ""]])) +
+    sec("Competitors", rivals.length ? rivals : [["Competitors", ""]]) +
+    sec("Opportunities and challenges", [["Opportunity", S.gap], ["Challenges", S.challenges], ["PESTEL factor", opt(S.pestel)], ["Desirable, feasible, viable", S.dfv]]) +
+    sec("Data for my visualization", [["Key finding", S.chartFinding], ["Data source", S.chartFrom], ["Chart type", chartName], ["Data", S.chartData.filter(([l, v]) => has(l) || has(v)).map(([l, v]) => `${l}: ${v}`).join("\n")], ["Why this chart", S.chartWhy]]);
+}
+
+/* ---------- render and wiring ---------- */
+function render() { renderTabs(); $("station").innerHTML = VIEWS[STATIONS[S.station].id](); wire(); renderSide(); }
+function setPath(path, v) { const parts = path.split("."); let o = S; for (let i = 0; i < parts.length - 1; i++) o = o[parts[i]]; o[parts[parts.length - 1]] = v; }
+function wire() {
+  const box = $("station");
+  box.querySelectorAll("[data-p]").forEach((el) => el.addEventListener(el.tagName === "SELECT" ? "change" : "input", () => {
+    setPath(el.dataset.p, el.value); save(); renderSide();
+    if (el.dataset.bias) { const b = biasCheck(el.value), f = box.querySelector(`[data-flag="${el.dataset.bias}"]`); if (f) { f.className = "flag " + b.level; f.textContent = flagIcon(b.level) + b.msg; } }
+    if (/^br\.ab\.(aN|aYes|bN|bYes)$/.test(el.dataset.p)) { const b = S.br.ab, ra = pct(b.aYes, b.aN), rb = pct(b.bYes, b.bN); $("rateA").textContent = isFinite(ra) ? ra.toFixed(1) + "%" : "–"; $("rateB").textContent = isFinite(rb) ? rb.toFixed(1) + "%" : "–"; $("abWinner").textContent = abWinner(); }
+    if (el.dataset.p === "name") { const n = $("printNote"); if (n) n.hidden = true; }
+  }));
+  const pc = () => { const a = $("pcA"), n = $("pcN"), o = $("pcOut"); if (!o) return; const p = pct(a.value, n.value); o.textContent = isFinite(p) ? `${a.value} ÷ ${n.value} = ${p.toFixed(1)}%` : "Enter both numbers."; };
+  ["pcA", "pcN"].forEach((id) => { const el = $(id); if (el) el.addEventListener("input", pc); });
+  box.querySelectorAll("[data-chip]").forEach((b) => (b.onclick = () => { S[b.dataset.chip] = b.dataset.val; save(); render(); }));
+  box.querySelectorAll("[data-method]").forEach((b) => (b.onclick = () => { S.method = b.dataset.method; save(); render(); }));
+  box.querySelectorAll("[data-game]").forEach((b) => (b.onclick = () => { S.game[b.dataset.game] = b.dataset.val; save(); render(); }));
+  box.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => { S.verdict = b.dataset.v; save(); render(); }));
+  box.querySelectorAll("[data-chart]").forEach((b) => (b.onclick = () => { S.chartType = b.dataset.chart; save(); render(); }));
+  box.querySelectorAll("[data-cred]").forEach((c) => c.addEventListener("change", () => {
+    const s = S.sources[+c.dataset.cred], v = c.dataset.val; s.cred = c.checked ? [...new Set([...s.cred, v])] : s.cred.filter((x) => x !== v); save(); renderSide();
+  }));
+  const push = (sel, fn) => box.querySelectorAll(sel).forEach((b) => (b.onclick = () => { fn(b); save(); render(); }));
+  push("[data-push]", (b) => val(b.dataset.push).push(""));
+  push("[data-pushq]", () => S.br.survey.q.push({ text: "", type: "" }));
+  push("[data-pushentry]", () => S.br.interview.entries.push({ who: "", match: "", notes: "", quotes: "" }));
+  push("[data-pushobs]", () => { S.br.obs.behaviors.push(""); S.br.obs.counts.push(""); });
+  push("[data-pushres]", (b) => S.br[b.dataset.pushres].results.push(["", ""]));
+  push("#addSource", () => S.sources.push({ title: "", publisher: "", date: "", url: "", cred: [] }));
+  push("#addRival", () => S.rivals.push({ name: "", offer: "", price: "", strengths: "", weaknesses: "", source: "" }));
+  push("#addPoint", () => S.chartData.push(["", ""]));
+  const tm = $("toMethod"); if (tm) tm.onclick = () => go(1);
+  const prev = $("prevBtn"); if (prev) prev.onclick = () => go(S.station - 1);
+  const next = $("nextBtn"); if (next) next.onclick = () => go(S.station + 1);
+  const pr = $("printBtn"); if (pr) pr.onclick = () => {
+    if (!has(S.name)) { $("printNote").hidden = false; box.querySelector('[data-p="name"]').focus(); return; }
+    $("reviewPrint").innerHTML = `<p class="print-only"><b>${esc(S.name)}</b>${has(S.period) ? " · Period " + esc(S.period.replace(/^period\s*/i, "")) : ""} · Market Research Lab (Business Canvas Project, Topic 2.3) · ${esc(new Date().toLocaleDateString())}</p>` + reviewBody();
+    printWithFileName(S.name, S.period, "Market Research Lab");
+  };
+  const rs = $("resetBtn"); if (rs) rs.onclick = () => {
+    if (rs.dataset.armed) { try { localStorage.removeItem(KEY); } catch (e) {} S = blank(); render(); return; }
+    rs.dataset.armed = "1"; rs.textContent = "Click again to erase everything";
+    setTimeout(() => { if (rs.isConnected) { delete rs.dataset.armed; rs.textContent = "Start over"; } }, 4000);
+  };
+}
+// Chrome uses the page title as the default PDF file name, so set it just for the print.
+function printWithFileName(name, period, label) {
+  const clean = (s) => String(s || "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
+  const d = new Date(), date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const p = clean(period);
+  const parts = [clean(name), p && (/^\d+$/.test(p) ? "Period " + p : p), label, date].filter(Boolean);
+  const old = document.title; document.title = parts.join(" - ");
+  addEventListener("afterprint", () => { document.title = old; }, { once: true });
+  window.print();
+}
+render();
+</script>
