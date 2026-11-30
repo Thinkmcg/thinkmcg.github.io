@@ -1,0 +1,368 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Inter+Tight:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a two-pane studio. Builder controls on the left; the live chart, checklist, and interpretation on the right (stacks on phones). */
+:root {
+  --bg: #f4f5fa; --panel: #ffffff; --soft: #eef0f7; --ink: #1a1d2e; --muted: #5c6178; --line: #d9dcea; --grid: #e6e8f2;
+  --brand: #4b4fd6; --brand-ink: #ffffff; --good: #1f8a5b; --warn: #c98a0c; --bad: #cf3f55;
+  --s1: #4b4fd6; --s2: #18a383; --s3: #e5862e; --s4: #d1497a; --s5: #6b8bd6; --s6: #9a6ad6; --s7: #3fa7c9; --s8: #b9a02d;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; --f-body: "Inter Tight", "Segoe UI", system-ui, sans-serif; --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace; --r: 14px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11131d; --panel: #191c2a; --soft: #212538; --ink: #eceef8; --muted: #a4a9c2; --line: #2e3350; --grid: #262a40;
+  --brand: #8f93ff; --brand-ink: #11131d; --good: #5fd39c; --warn: #ffc35a; --bad: #ff8196;
+  --s1: #8f93ff; --s2: #4fd1b0; --s3: #ffab62; --s4: #ff7fae; --s5: #8fb0ff; --s6: #c19bff; --s7: #6fd0ef; --s8: #e3cc63; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #11131d; --panel: #191c2a; --soft: #212538; --ink: #eceef8; --muted: #a4a9c2; --line: #2e3350; --grid: #262a40;
+  --brand: #8f93ff; --brand-ink: #11131d; --good: #5fd39c; --warn: #ffc35a; --bad: #ff8196;
+  --s1: #8f93ff; --s2: #4fd1b0; --s3: #ffab62; --s4: #ff7fae; --s5: #8fb0ff; --s6: #c19bff; --s7: #6fd0ef; --s8: #e3cc63; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--ink); margin: 0; }
+body { font-family: var(--f-body); font-size: 16px; line-height: 1.5; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-inline: 16px; padding-block: 20px 48px; display: grid; gap: 16px; }
+header.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px; }
+h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 5.2vw, 50px); line-height: 1; margin: 0; letter-spacing: -.02em; }
+h1 span { color: var(--brand); }
+.sub { margin: 6px 0 0; font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; align-items: start; }
+.layout > * { min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(16px, 2.6vw, 24px); }
+.stack { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--brand); margin-bottom: 6px; }
+h2 { font-family: var(--f-display); font-weight: 800; font-size: 22px; line-height: 1.15; margin: 0 0 10px; }
+p { margin: 0 0 12px; max-width: 70ch; }
+.lead { color: var(--muted); font-size: 15px; }
+label.f { display: grid; gap: 5px; font-weight: 600; font-size: 14.5px; margin-bottom: 12px; }
+label.f small { font-weight: 400; color: var(--muted); }
+input[type=text], textarea, select { font: inherit; font-size: 15px; color: var(--ink); background: var(--panel); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; width: 100%; min-width: 0; }
+textarea { min-height: 72px; resize: vertical; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.type { font: inherit; cursor: pointer; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); padding: 10px 6px; text-align: center; font-size: 13.5px; font-weight: 700; }
+.type svg { display: block; margin: 0 auto 6px; width: 44px; height: 32px; }
+.type.on { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--panel)); }
+.typeHint { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+.scroll { overflow-x: auto; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tbl th, .tbl td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tbl th { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.tbl input { font-size: 14px; padding: 6px 8px; min-width: 70px; }
+.tbl .x { font: inherit; cursor: pointer; border: 0; background: none; color: var(--muted); font-size: 18px; padding: 2px 6px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { font: inherit; font-weight: 700; cursor: pointer; border-radius: 10px; padding: 10px 16px; background: var(--brand); color: var(--brand-ink); border: 1.5px solid var(--brand); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.small { padding: 6px 12px; font-size: 14px; }
+.note { font-size: 14px; color: var(--muted); }
+.chartbox { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
+.chartbox .ct { font-family: var(--f-display); font-weight: 800; font-size: clamp(18px, 2.4vw, 22px); margin: 0 0 2px; text-align: center; text-wrap: balance; }
+.chartbox .cs { font-size: 13.5px; color: var(--muted); text-align: center; margin: 0 0 8px; }
+#chart { width: 100%; height: auto; display: block; }
+#chart text { font-family: var(--f-body); font-size: 14px; fill: var(--muted); }
+#chart .axisTitle { font-weight: 700; fill: var(--ink); font-size: 15px; }
+#chart .val { fill: var(--ink); font-weight: 700; font-size: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; font-size: 13.5px; margin-top: 6px; }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+.src { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+.empty { display: grid; place-items: center; min-height: 220px; color: var(--muted); text-align: center; border: 2px dashed var(--line); border-radius: 12px; padding: 20px; }
+.checks { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14.5px; }
+.checks li { display: flex; gap: 8px; align-items: flex-start; }
+.checks li .i { flex: none; width: 20px; text-align: center; }
+.checks li.ok .i { color: var(--good); }
+.checks li.warn .i { color: var(--warn); }
+.checks li.bad .i { color: var(--bad); }
+.tip { border-left: 4px solid var(--warn); background: color-mix(in srgb, var(--warn) 10%, var(--panel)); border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 0 0 12px; font-size: 14.5px; }
+.tip b.h { display: block; font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+.flash { font-size: 14px; margin: 8px 0 0; }
+.flash.ok { color: var(--good); }
+.flash.bad { color: var(--bad); }
+.who { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; max-width: 520px; }
+.print-only { display: none; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+@media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .grid2, .who { grid-template-columns: 1fr; } .types { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media print {
+  :root { --bg: #fff; --panel: #fff; --soft: #f3f3f3; --ink: #111; --muted: #444; --line: #bbb; --grid: #e2e2e2; color-scheme: light;
+    --s1: #3f44c9; --s2: #138a6e; --s3: #d06e17; --s4: #c23a6c; --s5: #557ad0; --s6: #8655cc; --s7: #2a91b5; --s8: #9d8720; }
+  html, body { background: #fff !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .builder, .noprint, .btn { display: none !important; }
+  .layout { grid-template-columns: 1fr; }
+  .print-only { display: block; }
+  .card, .chartbox { break-inside: avoid; border-color: #ccc; }
+  textarea { border: 0; padding: 0; min-height: 0; resize: none; overflow: visible; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div><h1>Chart <span>Studio</span></h1><p class="sub">Business Canvas Project · Part 5 · Topic 2.3 Data Visualization</p></div>
+  </header>
+  <p class="print-only" id="printHead"></p>
+  <div class="layout">
+    <div class="stack builder">
+      <section class="card">
+        <div class="eyebrow">Step 1 · Your data</div>
+        <h2>Start from your research</h2>
+        <p class="lead">Use the finding you chose in the Market Research Lab's <b>Chart Prep</b> station. If you did the lab in this browser, you can bring your data straight in.</p>
+        <div class="row"><button class="btn small" id="importBtn">Import from my Market Research Lab</button></div>
+        <p class="flash" id="importMsg" hidden></p>
+      </section>
+      <section class="card">
+        <div class="eyebrow">Step 2 · Chart type</div>
+        <h2>Pick the chart that fits your finding</h2>
+        <div class="types" id="types"></div>
+        <div class="typeHint" id="typeHint"></div>
+      </section>
+      <section class="card">
+        <div class="eyebrow">Step 3 · Labels</div>
+        <h2>Label it so anyone can read it</h2>
+        <label class="f">Chart title <small>say what the chart shows, e.g., "Most athletes chose the protein box"</small><input type="text" data-k="title"></label>
+        <label class="f">Subtitle <small>optional: who, when, how many, e.g., "Survey of 32 student athletes, Nov. 2026"</small><input type="text" data-k="subtitle"></label>
+        <div class="grid2" id="axisFields">
+          <label class="f">Category axis label <small>e.g., Snack option</small><input type="text" data-k="xLabel"></label>
+          <label class="f">Value axis label <small>include units, e.g., Number of students</small><input type="text" data-k="yLabel"></label>
+        </div>
+        <label class="f">Source <small>your research method, or the publication you got the numbers from</small><input type="text" data-k="source"></label>
+      </section>
+      <section class="card">
+        <div class="eyebrow">Step 4 · Data table</div>
+        <h2>Enter your numbers</h2>
+        <p class="note" id="seriesNote"></p>
+        <div class="scroll"><table class="tbl" id="dataTbl"></table></div>
+        <div class="row" style="margin-top:10px"><button class="btn ghost small" id="addRow">+ Add a row</button><button class="btn ghost small" id="addSeries">+ Add a data series</button><button class="btn ghost small" id="removeSeries">− Remove last series</button></div>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="chartbox" aria-live="polite">
+        <p class="ct" id="cTitle"></p><p class="cs" id="cSub"></p>
+        <div id="chartWrap"></div>
+        <div class="legend" id="legend"></div>
+        <div class="src" id="cSrc"></div>
+      </section>
+      <section class="card noprint">
+        <div class="eyebrow">Chart check</div>
+        <ul class="checks" id="checks"></ul>
+      </section>
+      <section class="card">
+        <div class="eyebrow">Step 5 · Interpret it</div>
+        <h2>What does your chart show?</h2>
+        <div class="tip noprint"><b class="h">Write like an analyst</b>Point to specific numbers in the chart. "Protein box was most popular" is weak; "18 of 32 athletes (56%) chose the protein box, twice as many as any other option" is strong.</div>
+        <label class="f">1. What pattern, trend, or insight does this chart show? <small>use specific numbers</small><textarea data-k="insight" rows="3"></textarea></label>
+        <label class="f">2. Why is this chart type the best way to show it? <small>comparison, parts of a whole, a trend over time, or subcategories?</small><textarea data-k="whyType" rows="2"></textarea></label>
+        <label class="f">3. How does this finding affect a decision about your business? <small>a feature, price, target customer, or marketing choice</small><textarea data-k="decision" rows="3"></textarea></label>
+        <label class="f">4. What is one limitation of this data? <small>sample size, who you asked, how old the source is, etc.</small><textarea data-k="limit" rows="2"></textarea></label>
+      </section>
+      <section class="card noprint">
+        <div class="eyebrow">Step 6 · Submit</div>
+        <div class="who"><label class="f">Name<input type="text" data-k="name"></label><label class="f">Period<input type="text" data-k="period"></label></div>
+        <div class="row"><button class="btn" id="printBtn">Print / Save as PDF</button><button class="btn ghost" id="resetBtn">Start over</button></div>
+        <p class="flash bad" id="printNote" hidden></p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY = "apbusChartStudio";
+const LAB_KEY = "apbusMarketResearchLab2";
+const TYPES = {
+  bar: { name: "Bar chart", hint: "Best for <b>comparing individual data points</b>, like prices of rivals, survey choices, or sales by product.", icon: '<rect x="3" y="16" width="8" height="14"/><rect x="14" y="6" width="8" height="24"/><rect x="25" y="20" width="8" height="10"/><rect x="36" y="11" width="6" height="19"/>' },
+  stacked: { name: "Stacked bar", hint: "Best for <b>comparing totals and the subcategories inside them</b>, like total survey answers split by grade level. Needs at least two data series.", icon: '<rect x="5" y="13" width="9" height="9"/><rect x="5" y="22" width="9" height="8" opacity=".5"/><rect x="18" y="4" width="9" height="13"/><rect x="18" y="17" width="9" height="13" opacity=".5"/><rect x="31" y="16" width="9" height="7"/><rect x="31" y="23" width="9" height="7" opacity=".5"/>' },
+  line: { name: "Line graph", hint: "Best for <b>showing a trend over time</b>, like market size by year or customers by month. Put your rows in time order.", icon: '<polyline points="3,27 14,21 25,23 36,10 42,5" fill="none" stroke="currentColor" stroke-width="3"/>' },
+  pie: { name: "Pie chart", hint: "Best for <b>part-to-whole relationships</b>, like market share or the percentage of people who chose each answer. Uses only the first data series.", icon: '<circle cx="22" cy="16" r="14"/><path d="M22 16 L22 2 A14 14 0 0 1 35 20 Z" opacity=".5"/>' },
+};
+const blank = () => ({ type: "bar", title: "", subtitle: "", xLabel: "", yLabel: "", source: "", series: ["Series 1"], rows: [["", ""], ["", ""], ["", ""]], insight: "", whyType: "", decision: "", limit: "", name: "", period: "" });
+let S = load() || blank();
+function load() { try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); return v ? Object.assign(blank(), v) : null; } catch (e) { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const has = (v) => String(v ?? "").trim().length > 0;
+const num = (v) => { if (!has(v)) return NaN; const n = parseFloat(String(v).replace(/[$,%\s]/g, "")); return isFinite(n) ? n : NaN; };
+const color = (i) => `var(--s${(i % 8) + 1})`;
+const fmt = (n) => (Math.abs(n) >= 1000 ? n.toLocaleString() : Number.isInteger(n) ? String(n) : n.toFixed(1));
+
+/* ---------- builder ---------- */
+function renderTypes() {
+  $("types").innerHTML = Object.entries(TYPES).map(([k, t]) => `<button class="type${S.type === k ? " on" : ""}" data-type="${k}" aria-pressed="${S.type === k}"><svg viewBox="0 0 45 32" fill="currentColor" aria-hidden="true">${t.icon}</svg>${t.name}</button>`).join("");
+  $("typeHint").innerHTML = TYPES[S.type].hint;
+  $("types").querySelectorAll("[data-type]").forEach((b) => (b.onclick = () => { S.type = b.dataset.type; if (S.type === "stacked" && S.series.length < 2) addSeries(); save(); renderAll(); }));
+  $("axisFields").hidden = S.type === "pie";
+}
+function renderTable() {
+  const head = `<thead><tr><th>Label</th>${S.series.map((s, j) => `<th><input type="text" data-series="${j}" value="${esc(s)}" aria-label="Name of data series ${j + 1}" ${S.series.length === 1 ? 'placeholder="Values"' : ""}></th>`).join("")}<th></th></tr></thead>`;
+  const body = S.rows.map((r, i) => `<tr><td><input type="text" data-cell="${i}.0" value="${esc(r[0])}" aria-label="Label ${i + 1}"></td>${S.series.map((_, j) => `<td><input type="text" inputmode="decimal" data-cell="${i}.${j + 1}" value="${esc(r[j + 1] ?? "")}" aria-label="Value ${i + 1}, series ${j + 1}"></td>`).join("")}<td><button class="x" data-del="${i}" aria-label="Delete row ${i + 1}">×</button></td></tr>`).join("");
+  $("dataTbl").innerHTML = head + "<tbody>" + body + "</tbody>";
+  $("seriesNote").innerHTML = S.series.length === 1 ? "One label and one number per row. Add a data series to compare groups, for example answers from 9th vs. 12th graders." : `You have <b>${S.series.length}</b> data series. Name each one in the header row; the names become your legend.`;
+  $("removeSeries").hidden = S.series.length <= 1;
+  $("dataTbl").querySelectorAll("[data-cell]").forEach((el) => el.addEventListener("input", () => { const [i, j] = el.dataset.cell.split(".").map(Number); S.rows[i][j] = el.value; save(); renderChart(); renderChecks(); }));
+  $("dataTbl").querySelectorAll("[data-series]").forEach((el) => el.addEventListener("input", () => { S.series[+el.dataset.series] = el.value; save(); renderChart(); }));
+  $("dataTbl").querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => { S.rows.splice(+b.dataset.del, 1); if (!S.rows.length) S.rows.push(["", ""]); save(); renderAll(); }));
+}
+function addSeries() { S.series.push(`Series ${S.series.length + 1}`); S.rows.forEach((r) => r.push("")); }
+
+/* ---------- chart drawing (inline SVG) ---------- */
+const W = 640, H = 380;
+function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+function usableRows() { return S.rows.filter((r) => has(r[0]) && S.series.some((_, j) => isFinite(num(r[j + 1])))); }
+function axes(maxV, labels, opt = {}) {
+  const L = 64, R = 16, T = 16, B = 64, pw = W - L - R, ph = H - T - B;
+  const top = niceMax(maxV), ticks = 5;
+  let s = "";
+  for (let k = 0; k <= ticks; k++) {
+    const v = (top / ticks) * k, y = T + ph - (v / top) * ph;
+    s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${L - 8}" y="${y + 4}" text-anchor="end">${fmt(v)}</text>`;
+  }
+  s += `<line x1="${L}" x2="${W - R}" y1="${T + ph}" y2="${T + ph}" stroke="var(--muted)"/>`;
+  const step = pw / labels.length;
+  const maxChars = Math.max(6, Math.floor(step / 8));
+  labels.forEach((lab, i) => { const x = L + step * (i + 0.5); s += `<text x="${x}" y="${T + ph + 20}" text-anchor="middle">${esc(lab.length > maxChars ? lab.slice(0, maxChars - 1) + "…" : lab)}<title>${esc(lab)}</title></text>`; });
+  if (has(S.xLabel)) s += `<text class="axisTitle" x="${L + pw / 2}" y="${H - 14}" text-anchor="middle">${esc(S.xLabel)}</text>`;
+  if (has(S.yLabel)) s += `<text class="axisTitle" transform="translate(16 ${T + ph / 2}) rotate(-90)" text-anchor="middle">${esc(S.yLabel)}</text>`;
+  return { s, L, T, pw, ph, top, step };
+}
+function drawBar(rows) {
+  const n = S.series.length, maxV = Math.max(...rows.flatMap((r) => S.series.map((_, j) => num(r[j + 1]) || 0)), 0);
+  const a = axes(maxV, rows.map((r) => r[0])); let s = a.s;
+  const groupW = a.step * 0.72, bw = groupW / n;
+  rows.forEach((r, i) => S.series.forEach((_, j) => {
+    const v = num(r[j + 1]); if (!isFinite(v) || v < 0) return;
+    const h = (v / a.top) * a.ph, x = a.L + a.step * i + (a.step - groupW) / 2 + bw * j, y = a.T + a.ph - h;
+    s += `<rect x="${x + 1}" y="${y}" width="${Math.max(1, bw - 2)}" height="${h}" rx="3" fill="${color(j)}"><title>${esc(r[0])}${n > 1 ? " · " + esc(S.series[j]) : ""}: ${fmt(v)}</title></rect>`;
+    if (n <= 2 && rows.length <= 10) s += `<text class="val" x="${x + bw / 2}" y="${y - 5}" text-anchor="middle">${fmt(v)}</text>`;
+  }));
+  return s;
+}
+function drawStacked(rows) {
+  const totals = rows.map((r) => S.series.reduce((t, _, j) => t + Math.max(0, num(r[j + 1]) || 0), 0));
+  const a = axes(Math.max(...totals, 0), rows.map((r) => r[0])); let s = a.s;
+  const bw = a.step * 0.56;
+  rows.forEach((r, i) => {
+    let acc = 0; const x = a.L + a.step * i + (a.step - bw) / 2;
+    S.series.forEach((_, j) => {
+      const v = Math.max(0, num(r[j + 1]) || 0); if (!v) return;
+      const h = (v / a.top) * a.ph, y = a.T + a.ph - ((acc + v) / a.top) * a.ph; acc += v;
+      s += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${color(j)}" stroke="var(--panel)" stroke-width="1.5"><title>${esc(r[0])} · ${esc(S.series[j])}: ${fmt(v)}</title></rect>`;
+    });
+    s += `<text class="val" x="${x + bw / 2}" y="${a.T + a.ph - (totals[i] / a.top) * a.ph - 5}" text-anchor="middle">${fmt(totals[i])}</text>`;
+  });
+  return s;
+}
+function drawLine(rows) {
+  const maxV = Math.max(...rows.flatMap((r) => S.series.map((_, j) => num(r[j + 1]) || 0)), 0);
+  const a = axes(maxV, rows.map((r) => r[0])); let s = a.s;
+  S.series.forEach((_, j) => {
+    const pts = rows.map((r, i) => [a.L + a.step * (i + 0.5), num(r[j + 1])]).filter(([, v]) => isFinite(v)).map(([x, v]) => [x, a.T + a.ph - (v / a.top) * a.ph, v]);
+    if (!pts.length) return;
+    s += `<polyline points="${pts.map(([x, y]) => `${x},${y}`).join(" ")}" fill="none" stroke="${color(j)}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach(([x, y, v]) => { s += `<circle cx="${x}" cy="${y}" r="4.5" fill="${color(j)}" stroke="var(--panel)" stroke-width="2"><title>${fmt(v)}</title></circle>`; if (S.series.length === 1 && rows.length <= 10) s += `<text class="val" x="${x}" y="${y - 10}" text-anchor="middle">${fmt(v)}</text>`; });
+  });
+  return s;
+}
+function drawPie(rows) {
+  const vals = rows.map((r) => Math.max(0, num(r[1]) || 0)), total = vals.reduce((a, b) => a + b, 0);
+  if (!total) return "";
+  const cx = W / 2, cy = H / 2 - 4, rad = 140; let s = "", ang = -Math.PI / 2;
+  vals.forEach((v, i) => {
+    if (!v) return;
+    const frac = v / total, a2 = ang + frac * Math.PI * 2, large = frac > 0.5 ? 1 : 0;
+    const x1 = cx + rad * Math.cos(ang), y1 = cy + rad * Math.sin(ang), x2 = cx + rad * Math.cos(a2), y2 = cy + rad * Math.sin(a2);
+    const path = frac >= 0.9999 ? `M ${cx - rad} ${cy} a ${rad} ${rad} 0 1 0 ${rad * 2} 0 a ${rad} ${rad} 0 1 0 ${-rad * 2} 0` : `M ${cx} ${cy} L ${x1} ${y1} A ${rad} ${rad} 0 ${large} 1 ${x2} ${y2} Z`;
+    s += `<path d="${path}" fill="${color(i)}" stroke="var(--panel)" stroke-width="2"><title>${esc(rows[i][0])}: ${fmt(v)} (${(frac * 100).toFixed(1)}%)</title></path>`;
+    if (frac >= 0.05) { const m = (ang + a2) / 2, lx = cx + rad * 0.64 * Math.cos(m), ly = cy + rad * 0.64 * Math.sin(m); s += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:16px">${Math.round(frac * 100)}%</text>`; }
+    ang = a2;
+  });
+  return s;
+}
+function renderChart() {
+  $("cTitle").textContent = S.title; $("cSub").textContent = S.subtitle; $("cSub").hidden = !has(S.subtitle);
+  $("cSrc").textContent = has(S.source) ? "Source: " + S.source : "";
+  const rows = usableRows();
+  if (rows.length < 2 || (S.type === "pie" && !rows.some((r) => num(r[1]) > 0))) {
+    $("chartWrap").innerHTML = `<div class="empty">Your chart appears here as you enter at least two labels with numbers.</div>`; $("legend").innerHTML = ""; return;
+  }
+  const svg = { bar: drawBar, stacked: drawStacked, line: drawLine, pie: drawPie }[S.type](rows);
+  $("chartWrap").innerHTML = `<svg id="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(TYPES[S.type].name + ": " + (S.title || "untitled"))}">${svg}</svg>`;
+  const items = S.type === "pie" ? rows.map((r, i) => [r[0], i]) : S.series.length > 1 ? S.series.map((n, j) => [n, j]) : [];
+  $("legend").innerHTML = items.map(([n, i]) => `<span style="--c:${color(i)}">${esc(n)}</span>`).join("");
+}
+
+/* ---------- checklist ---------- */
+function checks() {
+  const rows = usableRows(), out = [];
+  const add = (lvl, msg) => out.push([lvl, msg]);
+  add(has(S.title) ? "ok" : "bad", has(S.title) ? "Has a title" : "Add a title that says what the chart shows");
+  if (S.type !== "pie") {
+    add(has(S.xLabel) && has(S.yLabel) ? "ok" : "bad", has(S.xLabel) && has(S.yLabel) ? "Both axes are labeled" : "Label both axes (include units on the value axis)");
+  }
+  add(has(S.source) ? "ok" : "bad", has(S.source) ? "Source is cited" : "Cite your source");
+  add(rows.length >= 3 ? "ok" : "bad", rows.length >= 3 ? `${rows.length} data points` : "Enter at least 3 data points");
+  const badNums = S.rows.filter((r) => S.series.some((_, j) => has(r[j + 1]) && !isFinite(num(r[j + 1])))).length;
+  if (badNums) add("bad", `${badNums} value${badNums > 1 ? "s aren't" : " isn't a"} number${badNums > 1 ? "s" : ""}; use digits only (like 42 or 12.5)`);
+  if (S.type === "stacked" && S.series.length < 2) add("bad", "A stacked bar needs at least two data series");
+  if (S.type === "pie") {
+    if (S.series.length > 1) add("warn", "A pie chart only uses your first data series");
+    if (rows.length > 7) add("warn", "Pies get hard to read past about 6 slices; consider a bar chart");
+    add("warn", "Check: do your slices add up to one whole (100% of something)? If not, use a bar chart");
+  }
+  if (S.type === "line") add("warn", "Check: are your rows in time order? A line graph should show change over time");
+  if (S.type === "bar" && rows.length) add("ok", "Bars start at zero, so the comparison is honest");
+  return out;
+}
+function renderChecks() { $("checks").innerHTML = checks().map(([l, m]) => `<li class="${l}"><span class="i">${l === "ok" ? "✓" : l === "warn" ? "!" : "✗"}</span><span>${esc(m)}</span></li>`).join(""); }
+
+/* ---------- wiring ---------- */
+function bindFields() {
+  document.querySelectorAll("[data-k]").forEach((el) => {
+    el.value = S[el.dataset.k] ?? "";
+    el.oninput = () => { S[el.dataset.k] = el.value; save(); renderChart(); renderChecks(); if (el.dataset.k === "name") $("printNote").hidden = true; };
+  });
+}
+function renderAll() { renderTypes(); renderTable(); renderChart(); renderChecks(); bindFields(); }
+$("addRow").onclick = () => { S.rows.push(new Array(S.series.length + 1).fill("")); save(); renderAll(); };
+$("addSeries").onclick = () => { if (S.series.length >= 6) return; addSeries(); save(); renderAll(); };
+$("removeSeries").onclick = () => { if (S.series.length <= 1) return; S.series.pop(); S.rows.forEach((r) => r.pop()); save(); renderAll(); };
+$("importBtn").onclick = () => {
+  const msg = $("importMsg"); msg.hidden = false;
+  let lab = null; try { lab = JSON.parse(localStorage.getItem(LAB_KEY) || "null"); } catch (e) {}
+  const pts = lab && Array.isArray(lab.chartData) ? lab.chartData.filter(([l, v]) => has(l) || has(v)) : [];
+  if (!pts.length) { msg.className = "flash bad"; msg.textContent = "No Chart Prep data found in this browser. Open your Market Research Lab PDF and type your data into the table below."; return; }
+  S.series = ["Values"]; S.rows = pts.map(([l, v]) => [l, v]);
+  if (lab.chartType && TYPES[lab.chartType]) S.type = lab.chartType;
+  if (!has(S.title) && has(lab.chartFinding)) S.title = lab.chartFinding;
+  if (!has(S.whyType) && has(lab.chartWhy)) S.whyType = lab.chartWhy;
+  if (!has(S.source) && has(lab.chartFrom)) S.source = /Task 3/.test(lab.chartFrom) ? (lab.method ? `Primary research: ${lab.method.toLowerCase()} by the author` : "Primary research by the author") : "";
+  save(); renderAll();
+  msg.className = "flash ok"; msg.textContent = `Imported ${pts.length} data points${lab.chartType ? " and your chart type" : ""}. Check your labels and add your source.`;
+};
+$("printBtn").onclick = () => {
+  const missing = checks().filter(([l]) => l === "bad");
+  if (!has(S.name)) { $("printNote").hidden = false; $("printNote").textContent = "Type your name before saving your PDF."; document.querySelector('[data-k="name"]').focus(); return; }
+  if (missing.length) { $("printNote").hidden = false; $("printNote").textContent = "Fix the red items in the chart check first: " + missing.map(([, m]) => m).join("; ") + "."; return; }
+  const empty = ["insight", "whyType", "decision", "limit"].filter((k) => !has(S[k]));
+  if (empty.length) { $("printNote").hidden = false; $("printNote").textContent = `Answer all four interpretation questions first (${empty.length} left).`; return; }
+  $("printHead").innerHTML = `<b>${esc(S.name)}</b>${has(S.period) ? " · Period " + esc(S.period.replace(/^period\s*/i, "")) : ""} · Chart Studio (Business Canvas Project, Topic 2.3) · ${esc(new Date().toLocaleDateString())}`;
+  printWithFileName(S.name, S.period, "Chart Studio");
+};
+$("resetBtn").onclick = function () {
+  if (this.dataset.armed) { try { localStorage.removeItem(KEY); } catch (e) {} S = blank(); renderAll(); this.textContent = "Start over"; delete this.dataset.armed; return; }
+  this.dataset.armed = "1"; this.textContent = "Click again to erase everything";
+  setTimeout(() => { if (this.dataset.armed) { delete this.dataset.armed; this.textContent = "Start over"; } }, 4000);
+};
+// Chrome uses the page title as the default PDF file name, so set it just for the print.
+function printWithFileName(name, period, label) {
+  const clean = (s) => String(s || "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
+  const d = new Date(), date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const p = clean(period);
+  const parts = [clean(name), p && (/^\d+$/.test(p) ? "Period " + p : p), label, date].filter(Boolean);
+  const old = document.title; document.title = parts.join(" - ");
+  addEventListener("afterprint", () => { document.title = old; }, { once: true });
+  window.print();
+}
+renderAll();
+</script>
