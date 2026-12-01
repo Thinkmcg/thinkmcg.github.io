@@ -1,0 +1,896 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santa Forgot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Patrick+Hand&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: Christmas Eve at the North Pole. Top bar = clock to midnight + inventory + Elf Notebook;
+   the yard map shows five buildings; each building is a searchable scene plus its psych lock. Deliberately single dark theme. */
+:root {
+  color-scheme: dark;
+  --night: #0c1d1a;
+  --panel: #132a25;
+  --panel-2: #1a362f;
+  --line: #2d4d43;
+  --snow: #f5f1e8;
+  --dim: #a8beb5;
+  --red: #e0493d;
+  --gold: #f2c14e;
+  --good: #9fe0a4;
+  --bad: #f0796c;
+  --paper: #fbf6ea;
+  --ink: #2a2622;
+  --f-title: "Mountains of Christmas", Georgia, serif;
+  --f-hand: "Patrick Hand", "Comic Sans MS", cursive;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r: 12px;
+}
+html, body { background: var(--night); color: var(--snow); }
+body {
+  font-family: var(--f-body); font-size: 17px; line-height: 1.5;
+  background: radial-gradient(800px 420px at 80% -10%, rgba(242, 193, 78, .10), transparent 60%), var(--night);
+  min-height: 100%;
+}
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.wrap { position: relative; z-index: 1; max-width: 1060px; margin: 0 auto; padding-inline: 16px; padding-block: 16px 48px; display: grid; gap: 14px; }
+
+/* top */
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; }
+.brand h1 { font-family: var(--f-title); font-size: clamp(36px, 6vw, 58px); line-height: .95; margin: 0; color: var(--gold); text-shadow: 0 0 16px rgba(242, 193, 78, .3); }
+.brand h1 span { color: var(--red); }
+.brand p { margin: 4px 0 0; font-family: var(--f-mono); font-size: 12px; color: var(--dim); letter-spacing: .1em; text-transform: uppercase; }
+.status { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.clock { font-family: var(--f-mono); text-align: right; font-variant-numeric: tabular-nums; }
+.clock b { display: block; font-size: 26px; line-height: 1; }
+.clock small { color: var(--dim); font-size: 12px; }
+.clock.late b { color: var(--bad); }
+.iconbtn { font: inherit; font-size: 14px; color: var(--dim); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+.iconbtn:hover { color: var(--snow); border-color: var(--dim); }
+.iconbtn.on { color: #fff; background: var(--red); border-color: var(--red); }
+
+/* inventory + notebook */
+.bag { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 14px; }
+.bag .lbl { font-family: var(--f-mono); font-size: 12px; color: var(--dim); letter-spacing: .08em; text-transform: uppercase; }
+.item { display: flex; gap: 6px; align-items: center; border: 1px dashed var(--line); border-radius: 8px; padding: 4px 10px; font-size: 15px; color: var(--dim); }
+.item.have { border-style: solid; border-color: var(--gold); color: var(--snow); }
+.item .e { font-size: 20px; }
+.notebook { background: var(--paper); color: var(--ink); border-radius: 8px; padding: 12px 16px; font-family: var(--f-hand); font-size: 19px; line-height: 1.4; }
+.notebook h3 { font-family: var(--f-title); font-size: 24px; margin: 0 0 4px; color: #2d5a3f; }
+.notebook ul { margin: 0; padding-left: 20px; }
+.notebook .empty { opacity: .65; }
+
+/* cards */
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(18px, 3vw, 28px); }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.eyebrow span:last-child { color: var(--dim); }
+h2.room { font-family: var(--f-title); font-size: clamp(32px, 4.6vw, 46px); line-height: 1; margin: 0 0 10px; color: var(--snow); }
+h3 { font-size: 18px; margin: 20px 0 8px; }
+p { margin: 0 0 12px; max-width: 72ch; }
+.muted { color: var(--dim); }
+.step { display: flex; gap: 10px; align-items: baseline; margin: 22px 0 8px; }
+.step b { font-family: var(--f-mono); font-size: 12px; color: #fff; background: var(--red); border-radius: 5px; padding: 2px 7px; flex: none; }
+.step span { font-weight: 700; }
+
+/* yard map */
+.yard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.bld { font: inherit; color: var(--snow); text-align: left; cursor: pointer; background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1.5px solid var(--line); border-radius: 14px; padding: 18px; display: flex; gap: 14px; align-items: flex-start; min-height: 130px; transition: border-color .2s, transform .15s; position: relative; }
+.bld:hover { border-color: var(--gold); transform: translateY(-2px); }
+.bld .ico { font-size: 40px; line-height: 1; flex: none; }
+.bld .nm { font-family: var(--f-title); font-size: 28px; line-height: 1.05; display: block; }
+.bld .tp { font-family: var(--f-mono); font-size: 12px; color: var(--dim); display: block; margin-top: 2px; }
+.bld .st { font-size: 14px; margin-top: 8px; display: block; color: var(--dim); }
+.bld.locked .st { color: var(--bad); }
+.bld.done { border-color: var(--good); }
+.bld.done .st { color: var(--good); }
+.bld.vault { grid-column: 1 / -1; border-color: var(--gold); }
+
+/* scene */
+.scene { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 8px 0; }
+.obj { font: inherit; color: var(--snow); cursor: pointer; background: var(--panel-2); border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 10px; text-align: center; display: grid; gap: 4px; justify-items: center; }
+.obj:hover { border-color: var(--gold); }
+.obj .e { font-size: 32px; line-height: 1; }
+.obj span { font-size: 14px; }
+.obj.seen { border-color: #4b6a60; }
+.obj.key { border-color: var(--gold); }
+.shining .obj { box-shadow: inset 0 0 0 999px rgba(224, 73, 61, .08); }
+.examine { margin-top: 10px; min-height: 52px; padding: 12px 16px; border-radius: 10px; background: var(--night); border: 1px solid var(--line); }
+.examine .found { color: var(--gold); font-weight: 700; }
+.redink { color: #ff6a5c; font-family: var(--f-hand); font-size: 22px; text-shadow: 0 0 10px rgba(255, 70, 60, .6); }
+
+/* letters + scenarios */
+.letters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.letter { background: var(--paper); color: var(--ink); border-radius: 6px; padding: 14px 16px; font-family: var(--f-hand); font-size: 19px; line-height: 1.35; display: grid; gap: 8px; min-width: 0; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.letter:nth-child(odd) { transform: rotate(-.5deg); }
+.letter:nth-child(even) { transform: rotate(.4deg); }
+.letter select { font-family: var(--f-body); font-size: 15px; }
+.cards2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sc { background: var(--panel-2); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 8px; padding: 12px 14px; display: grid; gap: 8px; min-width: 0; }
+.sc .who2 { font-family: var(--f-mono); font-size: 12px; color: var(--dim); }
+.sc p { margin: 0; font-size: 16px; }
+select, input[type=text], input[type=number] { font: inherit; color: var(--snow); background: var(--night); border: 1.5px solid var(--line); border-radius: 8px; padding: 7px 10px; min-width: 0; max-width: 100%; }
+.letter select { color: var(--ink); background: #fff; border-color: #c9bfa8; }
+select:disabled, input:disabled { opacity: 1; border-color: var(--good); }
+
+/* fill-in terms */
+.phrase { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.phrase .word { display: inline-flex; gap: 4px; align-items: center; }
+.phrase input { width: 30px; height: 36px; padding: 0; text-align: center; font-family: var(--f-mono); font-size: 17px; font-weight: 700; text-transform: uppercase; border-radius: 6px; }
+.phrase input.given { background: #24443a; color: var(--gold); border-color: #3d6457; cursor: default; }
+.phrase .hy { font-family: var(--f-mono); font-weight: 700; color: var(--dim); }
+.phrase.ok input, .phrase.ok input.given { border-color: var(--good); color: var(--good); }
+.letter .phrase input { background: #fff; color: var(--ink); border-color: #c9bfa8; }
+.letter .phrase input.given { background: #f1e4c4; color: #9b2a1f; border-color: #c9bfa8; }
+.letter .phrase .hy { color: #7b6f5c; }
+.letter .phrase.ok input { border-color: #2f7d4f; color: #2f7d4f; }
+/* Workshop: each letter is a gingerbread cookie; given letters are iced on */
+.phrase.cookie .word { gap: 3px; }
+.phrase.cookie input { width: 34px; height: 34px; border-radius: 50%; border: 2px dashed rgba(255, 240, 220, .55); color: #fff8ec; text-shadow: 0 1px 0 #5a2f10;
+  background: radial-gradient(circle at 35% 30%, #d99a5c, #b8763d 62%, #8d5222); }
+.phrase.cookie input.given { border: 3px solid #fff8ec; color: #fff; background: radial-gradient(circle at 35% 30%, #d99a5c, #b8763d 62%, #8d5222); box-shadow: inset 0 0 0 2px #e0493d; }
+.phrase.cookie.ok input, .phrase.cookie.ok input.given { border-color: var(--good); color: #fff8ec; }
+@media (max-width: 1000px) {
+  .phrase { gap: 6px 10px; }
+  .phrase .word, .phrase.cookie .word { gap: 2px; }
+  .phrase input { width: 24px; height: 30px; font-size: 15px; }
+  .phrase.cookie input { width: 27px; height: 27px; }
+}
+
+.lockrow { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 12px 0 4px; }
+.lockrow label { display: grid; gap: 4px; font-size: 14px; color: var(--dim); }
+.lockrow input { width: 140px; font-family: var(--f-mono); font-size: 18px; }
+.lockrow input.wide { width: 220px; text-transform: uppercase; }
+
+/* data table */
+.tablewrap { overflow-x: auto; }
+table.data { border-collapse: collapse; font-size: 15px; min-width: 520px; margin: 6px 0 10px; }
+table.data th, table.data td { border: 1px solid var(--line); padding: 6px 10px; text-align: center; font-variant-numeric: tabular-nums; }
+table.data th { background: var(--panel-2); font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--dim); }
+table.data td:first-child { text-align: left; }
+
+/* ring + door */
+.door { display: grid; gap: 10px; justify-items: start; background: linear-gradient(180deg, #3a2a1c, #2a1d12); border: 2px solid #5b4128; border-radius: 12px; padding: 18px; max-width: 640px; }
+.sign { font-family: var(--f-mono); font-size: 26px; letter-spacing: .3em; background: var(--paper); color: var(--ink); padding: 8px 14px; border-radius: 6px; }
+.dark { background: #050807; color: #050807; border-radius: 8px; padding: 14px; font-family: var(--f-hand); font-size: 22px; user-select: none; }
+.dark.lit { background: #2a0905; color: #ff6a5c; text-shadow: 0 0 10px rgba(255, 70, 60, .6); user-select: text; }
+.ringwrap { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+#ring { width: 380px; max-width: 100%; height: auto; }
+#stripBox { overflow-x: auto; display: grid; gap: 6px; }
+table.strip { border-collapse: collapse; font-family: var(--f-mono); font-weight: 700; font-size: 16px; }
+table.strip th { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; padding: 4px 8px 4px 0; text-align: right; }
+table.strip td { width: 30px; height: 30px; text-align: center; border: 1px solid var(--line); }
+table.strip tr:first-child td { color: #ffb4aa; background: #2a1512; }
+table.strip tr:last-child td { color: var(--snow); background: var(--panel-2); }
+table.strip td.mk { background: var(--gold) !important; color: #2a1f05 !important; }
+
+/* vault */
+.ctx { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ctx label { display: grid; gap: 6px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-size: 14px; color: var(--dim); }
+.ctx label b { color: var(--snow); font-size: 15px; }
+.santa { display: flex; gap: 14px; align-items: flex-start; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 10px 0; }
+.santa .e { font-size: 40px; line-height: 1; }
+.santa p { margin: 0; font-family: var(--f-hand); font-size: 21px; }
+.keypad { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.keypad input { width: 56px; height: 64px; font-size: 32px; text-align: center; font-family: var(--f-mono); }
+
+/* buttons + feedback */
+.btn { font: inherit; font-weight: 700; cursor: pointer; border-radius: 9px; padding: 10px 18px; background: var(--red); color: #fff; border: 1.5px solid var(--red); }
+.btn.ghost { background: transparent; color: var(--snow); border-color: var(--line); }
+.btn.gold { background: var(--gold); color: #2a1f05; border-color: var(--gold); }
+.btn:hover { filter: brightness(1.08); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.toast { min-height: 24px; font-weight: 700; margin-top: 6px; }
+.toast.good { color: var(--good); }
+.toast.bad { color: var(--bad); }
+.hint { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.hint p { color: var(--gold); }
+.solved { margin-top: 14px; padding: 12px 16px; border: 1.5px solid var(--good); border-radius: 10px; background: color-mix(in srgb, var(--good) 10%, var(--panel)); font-weight: 700; }
+.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+.confirm { border: 1px solid var(--bad); border-radius: 9px; padding: 10px 14px; margin-top: 10px; }
+
+/* intro + results */
+.story { font-family: var(--f-hand); font-size: 22px; line-height: 1.45; }
+.rules { display: grid; gap: 6px; padding-left: 20px; margin: 0 0 16px; max-width: 72ch; }
+.who { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; margin: 0 0 16px; max-width: 560px; }
+.who label { display: grid; gap: 4px; font-size: 12px; color: var(--dim); letter-spacing: .06em; text-transform: uppercase; min-width: 0; }
+.who input { font-size: 16px; text-transform: none; letter-spacing: 0; }
+.who input.need { border-color: var(--bad); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+.stat { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; }
+.stat b { display: block; font-family: var(--f-mono); font-size: 22px; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; color: var(--dim); }
+.sheet { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0 16px; }
+.sheet td, .sheet th { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+.sheet th { font-family: var(--f-mono); font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+.rank { font-family: var(--f-title); font-size: clamp(34px, 5vw, 50px); color: var(--gold); line-height: 1; margin: 4px 0 10px; }
+.print-only { display: none; }
+
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .yard, .letters, .cards2, .ctx { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .who { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } #snow { display: none; } }
+@media print {
+  :root { --night: #fff; --panel: #fff; --panel-2: #fff; --line: #bbb; --snow: #111; --dim: #444; --gold: #8a5a00; --red: #a3261c; --good: #1d7a4a; color-scheme: light; }
+  html, body { background: #fff !important; }
+  #snow, .bag, .notebook, .status .iconbtn, .row, .noprint { display: none !important; }
+  .print-only { display: block; }
+  .who input { border: 0; border-bottom: 1px solid #999; border-radius: 0; padding: 2px 0; }
+  .brand h1 { text-shadow: none; }
+}
+</style>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1>Santa <span>Forgot</span></h1><p>AP Psychology · Unit 2 · Memory &amp; Intelligence escape room</p></div>
+    <div class="status">
+      <div class="clock" id="clock"><b id="clockTime">11:20 PM</b><small id="clockSub">The sleigh launches at midnight</small></div>
+      <button class="iconbtn" id="soundBtn" aria-pressed="true">Sound on</button>
+    </div>
+  </header>
+  <div id="bagArea"></div>
+  <main id="view"></main>
+</div>
+
+<script>
+/* ===================== puzzle data ===================== */
+// Answers are lightly encoded so they aren't readable at a glance in the page source.
+const dec = (s) => atob(s);
+const norm = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+// Each term is filled in letter by letter; every third letter of each word (starting with the second) is given.
+// Mailroom (2.7 Forgetting): name the memory error in each letter.
+const MAIL = [
+  { from: "Timmy, age 8", text: "Last year I saw you come down our chimney in a blue coat. I thought it was red at first, but my brother kept saying blue, and now I remember it blue.", a: "TUlTSU5GT1JNQVRJT04gRUZGRUNU" },
+  { from: "Ava, age 10", text: "I KNOW reindeer can fly 650 miles an hour! I just can't remember if I read it in a book, saw it on TV, or my uncle told me.", a: "U09VUkNFIEFNTkVTSUE=" },
+  { from: "Leo, age 7", text: "Every night I imagined riding in your sleigh, over and over. Now I'm sure I really rode in it when I was four!", a: "SU1BR0lOQVRJT04gSU5GTEFUSU9O" },
+  { from: "Priya, age 11", text: "We moved to 42 Elm Street, but I keep writing our OLD address, 17 Oak Lane, every time. Please don't deliver to the old house!", a: "UFJPQUNUSVZFIElOVEVSRkVSRU5DRQ==" },
+  { from: "Sam, age 12", text: "I memorized my new locker combination this year, and now my OLD bike-lock combination is completely gone. Can you bring bolt cutters?", a: "UkVUUk9BQ1RJVkUgSU5URVJGRVJFTkNF" },
+  { from: "Noah, age 9", text: "Mom says a scary mall Santa made me cry for an hour when I was three, but I have no memory of it at all. Freud would say my mind buried it to protect me.", a: "UkVQUkVTU0lPTg==" },
+];
+// Workshop (2.6 Retrieval): name the retrieval idea each elf shows. These terms are spelled out in gingerbread cookies.
+const WORK = [
+  { who: "Jingle", text: "Has to list all nine reindeer from memory, with no hints at all.", a: "UkVDQUxM" },
+  { who: "Twinkle", text: "Picks Santa's real signature out of a lineup of four forgeries.", a: "UkVDT0dOSVRJT04=" },
+  { who: "Pepper", text: "Forgot the gift-wrapping steps, but they came right back the moment she walked into the wrapping room where she learned them.", a: "Q09OVEVYVC1ERVBFTkRFTlQgTUVNT1JZ" },
+  { who: "Snowball", text: "When she's cheerful, she remembers all the happy Christmases. When she's grumpy, only the burned cookies come to mind.", a: "TU9PRC1DT05HUlVFTlQgTUVNT1JZ" },
+  { who: "Sprocket", text: "Learned the toy-train song while buzzing on cocoa, and remembers it best after another mug of cocoa.", a: "U1RBVEUtREVQRU5ERU5UIE1FTU9SWQ==" },
+  { who: "Buddy", text: "Quizzes himself on the toy manual every day instead of rereading it, and remembers far more than the other elves.", a: "VEVTVElORyBFRkZFQ1Q=" },
+  { who: "Holly", text: "Notices that flashcards don't work for her, so she switches to drawing diagrams of each toy.", a: "TUVUQUNPR05JVElPTg==" },
+];
+// Testing Lab (2.8 Measurement).
+const LAB_PASS = "TUVBU1VSRQ==";            // shift cipher +7 on the door
+const LAB_CIPHER = "TLHZBYL";
+const LAB_Q = [
+  { q: "Which test is reliable but NOT valid for measuring toy-building?", opts: ["Test A", "Test B", "Test C"], a: 2 },
+  { q: "Which test is NOT reliable?", opts: ["Test A", "Test B", "Test C"], a: 0 },
+  { q: "Which test is both reliable and valid?", opts: ["Test A", "Test B", "Test C"], a: 1 },
+  { q: "Every elf takes Test B in the same quiet room, with the same instructions and the same time limit. This is...", w: "U1RBTkRBUkRJWkFUSU9O" },
+  { q: "Test B is used to predict how well a new elf will build toys NEXT year. That makes it this kind of test:", w: "QVBUSVRVREU=" },
+  { q: "The end-of-year exam on this year's toy-safety rules is this kind of test:", w: "QUNISUVWRU1FTlQ=" },
+];
+const LAB_IQ = 122;
+// Reindeer Stable (2.8 Theories and issues).
+const STABLE_DOOR = ["R1JPV1RI", "R1JPV1RITUlORFNFVA=="];
+const STABLE = [
+  { who: "Comet", text: "Excellent at flying, navigating, pulling, AND landing. Her trainer says one strong general ability seems to boost everything she does.", a: "R0VORVJBTCBJTlRFTExJR0VOQ0U=" },
+  { who: "Vixen", text: "Brilliant at navigation but only average at everything else. Her trainer says intelligence comes in separate, distinct abilities.", a: "TVVMVElQTEUgSU5URUxMSUdFTkNFUw==" },
+  { who: "Cupid", text: "Has heard 'small reindeer are bad flyers' so many times that he gets anxious on test day, and his flight score drops.", a: "U1RFUkVPVFlQRSBUSFJFQVQ=" },
+  { who: "The barn report", text: "Flight scores differ far more among the reindeer inside one barn than between the average scores of the two barns.", a: "V0lUSElOLUdST1VQIFZBUklBQklMSVRZ" },
+  { who: "Blitzen", text: "Says, 'I'm just not a night flyer. Practice won't change that.'", a: "RklYRUQgTUlORFNFVA==" },
+  { who: "The herd records", text: "Every generation of reindeer scores higher on the same flight test, thanks to better nutrition and care.", a: "RkxZTk4gRUZGRUNU" },
+];
+const STABLE_DECADES = 5;
+// Vault (2.6 context): Santa recalls the code only in the same place, mood, and state.
+const VAULT = {
+  place: ["Choose...", "The Mailroom", "The Toy Workshop", "The Testing Lab", "The Reindeer Stable", "Santa's bedroom"], placeOk: 3,
+  mood: ["Choose...", "Grumpy", "Jolly", "Sleepy", "Nervous"], moodOk: 2,
+  state: ["Choose...", "Half asleep", "Stuffed with cookies", "Wide awake on cocoa", "Freezing from the sleigh"], stateOk: 3,
+};
+const CODE = "1225";
+
+const ROOMS = {
+  mail: { ico: "📮", name: "The Mailroom", topic: "2.7 Forgetting" },
+  work: { ico: "🛠️", name: "The Toy Workshop", topic: "2.6 Retrieval" },
+  lab: { ico: "🧪", name: "The Elf Testing Lab", topic: "2.8 Measuring intelligence" },
+  stable: { ico: "🦌", name: "The Reindeer Stable", topic: "2.8 Theories and issues" },
+};
+const HINTS = {
+  mail: ["Read each letter for the memory mistake. Is the kid adding details from someone else, forgetting where info came from, imagining, or having old and new info collide?",
+         "Old info blocking NEW info is proactive; NEW info blocking OLD info is retroactive. A painful memory buried to protect the ego is repression."],
+  nose: ["Rudolph's nose is more than a light. Some messages at the North Pole were written in red ink that only shows up under its glow. Look for pages that seem blank."],
+  work: ["No cues is recall; picking from options is recognition. Being back in the same place, mood, or body state as when you learned something is context-dependent, mood-congruent, or state-dependent memory.",
+         "Quizzing yourself is the testing effect; thinking about your own thinking is metacognition. Also search the room: Santa leaves notes to himself on his workbench."],
+  lab: ["The door sign is in a shift cipher. Turn the decoder ring until the 🍬 is in the same wedge as the H. Then find each sign letter on the outside and read the letter inside the same wedge (or use the flat strip below the ring).",
+        "Reliable means consistent from trial 1 to trial 2. Valid means it measures what it claims to (toy-building, not cookie eating). IQ = mental age ÷ chronological age × 100."],
+  stable: ["The stable door is too dark to read. Use Rudolph's nose on it. The answer is a mindset.",
+           "Within-group variability is how much individuals inside one group differ. For the Flynn question: about 3 points per decade, so divide the rise by 3."],
+  vault: ["Santa only remembers in the same context he was in when he set the code: the place (red ink in the Mailroom), the mood (the Workshop note), and the state (the diary page in the Stable).",
+          "The code is Pip's IQ followed by the number of decades. Check your Elf Notebook."],
+};
+const TAUNTS = ["Santa scratches his head. 'Hmm, no, that's not it.'", "An elf shakes her head. Not quite.", "The sleigh bells go quiet. Try again.", "Rudolph snorts. Check your work.", "The North Pole wind howls 'nooo...'"];
+
+/* ===================== state ===================== */
+const KEY = "santa-forgot-v2";
+function fresh() {
+  return { phase: "intro", view: "yard", start: 0, end: 0, penalty: 0, wrong: 0, names: "", period: "", shine: false, notebookOpen: true,
+    hints: { mail: 0, nose: 0, work: 0, lab: 0, stable: 0, vault: 0 },
+    inv: { nose: false, ring: false },
+    found: { red: false, jolly: false, cocoa: false },
+    mail: { words: Array(MAIL.length).fill(""), done: false },
+    work: { words: Array(WORK.length).fill(""), done: false },
+    lab: { door: false, pass: "", rot: 0, ans: Array(LAB_Q.length).fill(-1), words: Array(LAB_Q.length).fill(""), qDone: false, iq: "", done: false },
+    stable: { door: false, doorIn: "", words: Array(STABLE.length).fill(""), qDone: false, dec: "", done: false },
+    vault: { place: 0, mood: 0, state: 0, ctx: false, code: "" } };
+}
+let state = load() || fresh();
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.vault ? s : null; } catch (e) { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+/* ===================== sound ===================== */
+let audio = null, soundOn = true;
+function tone(freqs, dur = .18, type = "sine", gain = .07) {
+  if (!soundOn) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = audio.currentTime;
+    freqs.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = type; o.frequency.value = f; o.connect(g); g.connect(audio.destination);
+      const st = t0 + i * dur * .75;
+      g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(gain, st + .02); g.gain.exponentialRampToValueAtTime(.0001, st + dur);
+      o.start(st); o.stop(st + dur + .02);
+    });
+  } catch (e) {}
+}
+const sfx = {
+  good: () => tone([784, 988, 1175], .14, "triangle"),
+  bad: () => tone([220, 175], .22, "sawtooth", .035),
+  unlock: () => tone([659, 784, 988, 1319], .18, "triangle"),
+  bells: () => tone([1319, 1568, 1319, 1568, 1760, 2093], .12, "sine", .05),
+  door: () => tone([196, 247], .25, "square", .03),
+};
+
+/* ===================== helpers ===================== */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const minutesElapsed = () => !state.start ? 0 : ((state.end || Date.now()) - state.start) / 60000 + state.penalty;
+function fmtClock(mins) {
+  const total = 23 * 60 + 20 + Math.floor(mins);
+  const h24 = Math.floor(total / 60) % 24, m = total % 60;
+  return `${h24 % 12 || 12}:${String(m).padStart(2, "0")} ${h24 >= 12 ? "PM" : "AM"}`;
+}
+const fmtDur = (mins) => { const s = Math.round(mins * 60); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+function toast(el, msg, good) { el.className = "toast " + (good ? "good" : "bad"); el.textContent = msg; }
+function miss(el, box) {
+  state.wrong++; save(); sfx.bad();
+  toast(el, TAUNTS[Math.floor(Math.random() * TAUNTS.length)], false);
+  if (box) { box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake"); }
+}
+function go(v) { state.view = v; state.shine = false; save(); render(); window.scrollTo(0, 0); }
+// Fill-in term: one box per letter, words grouped so they wrap together; every third letter of each word
+// (starting with the second) is given. value is the letters typed so far, aligned to the answer's letters.
+function phraseBoxes(answer, value, onChange, variant) {
+  const wrap = document.createElement("div");
+  wrap.className = "phrase" + (variant ? " " + variant : "");
+  const target = answer.replace(/[^A-Z]/g, "");
+  const cur = target.split("").map((c, i) => (value[i] && value[i] !== " " ? value[i] : ""));
+  const inputs = [];
+  let li = 0;
+  answer.split(" ").forEach((word) => {
+    let w = document.createElement("span"); w.className = "word";
+    let pos = 0;
+    for (const ch of word) {
+      // a hyphen ends this group so long terms like CONTEXT-DEPENDENT can wrap at the hyphen
+      if (ch === "-") { const h = document.createElement("span"); h.className = "hy"; h.textContent = "-"; w.appendChild(h); wrap.appendChild(w); w = document.createElement("span"); w.className = "word"; pos = 0; continue; }
+      const inp = document.createElement("input");
+      inp.type = "text"; inp.maxLength = 1; inp.autocomplete = "off"; inp.spellcheck = false;
+      const k = li++;
+      if (pos % 3 === 1) { inp.value = ch; inp.readOnly = true; inp.tabIndex = -1; inp.className = "given"; cur[k] = ch; inp.setAttribute("aria-label", `Letter ${k + 1}: ${ch} (given)`); }
+      else {
+        inp.value = cur[k]; inp.setAttribute("aria-label", `Letter ${k + 1} of ${target.length}`);
+        inp.addEventListener("input", () => { inp.value = norm(inp.value).slice(-1); cur[k] = inp.value; if (inp.value) focusFrom(k, 1); update(); });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && !inp.value) { const p = focusFrom(k, -1); if (p) { p.value = ""; cur[inputs.indexOf(p)] = ""; update(); } e.preventDefault(); }
+          if (e.key === "ArrowLeft") focusFrom(k, -1);
+          if (e.key === "ArrowRight") focusFrom(k, 1);
+        });
+      }
+      inputs.push(inp); w.appendChild(inp); pos++;
+    }
+    wrap.appendChild(w);
+  });
+  function focusFrom(k, dir) { for (let j = k + dir; j >= 0 && j < inputs.length; j += dir) if (!inputs[j].readOnly) { inputs[j].focus(); return inputs[j]; } return null; }
+  function update() {
+    const v = cur.map((c) => c || " ").join(""), ok = v === target;
+    wrap.classList.toggle("ok", ok);
+    if (ok) inputs.forEach((x) => (x.disabled = true));
+    onChange(v, ok);
+  }
+  if (cur.join("") === target) { wrap.classList.add("ok"); inputs.forEach((x) => (x.disabled = true)); }
+  return wrap;
+}
+// Lock check for a set of fill-in terms: say how many are right, not which (the right ones are already green).
+function wordLock(rows, words, ansOf, onOpen, toastId, boxId) {
+  const right = rows.filter((r, i) => (words[i] || "") === dec(ansOf(r)).replace(/[^A-Z]/g, "")).length;
+  if (right === rows.length) return onOpen();
+  miss($(toastId), $(boxId));
+  $(toastId).textContent += ` (${right} of ${rows.length} are right so far.)`;
+}
+function selectHtml(id, opts, val, disabled, cls) {
+  return `<select id="${id}" ${disabled ? "disabled" : ""} ${cls ? `class="${cls}"` : ""}><option value="-1">Choose a term...</option>${opts.map((o, i) => `<option value="${i}" ${val === i ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+}
+function hintBlock(room) {
+  const used = state.hints[room], list = HINTS[room];
+  let h = `<div class="hint noprint"><div class="row"><span class="muted">Stuck? Each hint adds 2 minutes to the clock.</span>`;
+  if (used < list.length) h += `<button class="btn ghost" id="hintBtn">Ask an elf for a hint (${used + 1} of ${list.length})</button>`;
+  return h + `</div>${list.slice(0, used).map((t) => `<p>🧝 ${esc(t)}</p>`).join("")}</div>`;
+}
+function wireHint(room) { const b = $("hintBtn"); if (b) b.onclick = () => { state.hints[room]++; state.penalty += 2; save(); sfx.door(); render(); }; }
+function backBar(room) {
+  const r = ROOMS[room];
+  return `<div class="row noprint" style="margin-bottom:12px"><button class="btn ghost" id="backBtn">← Back to the yard</button>${state.inv.nose ? `<button class="iconbtn ${state.shine ? "on" : ""}" id="shineBtn" aria-pressed="${state.shine}">🔴 ${state.shine ? "Rudolph's nose is ON" : "Shine Rudolph's nose"}</button>` : ""}</div>
+    <div class="eyebrow"><span>${r ? r.topic : "2.6 Retrieval · the finale"}</span><span>${r ? (state[room].done ? "Solved" : "Unsolved") : ""}</span></div>`;
+}
+function wireBack() {
+  $("backBtn").onclick = () => go("yard");
+  const s = $("shineBtn"); if (s) s.onclick = () => { state.shine = !state.shine; save(); tone([523], .1, "sine", .04); render(); };
+}
+
+/* ===================== top: inventory + notebook ===================== */
+function notes() {
+  const n = [];
+  if (state.found.red) n.push("Red ink in the Mailroom ledger: <b>Santa set the code in the place where toys are TESTED.</b>");
+  if (state.found.jolly) n.push("Santa's sticky note in the Workshop: <b>he felt JOLLY when he set the code.</b>");
+  if (state.lab.done) n.push(`Pip's IQ (Testing Lab): <b>${LAB_IQ}</b>`);
+  if (state.stable.done) n.push(`Decades since the navigation test was normed (Stable): <b>${STABLE_DECADES}</b>`);
+  if (state.found.cocoa) n.push("Santa's diary page in the Stable: <b>he was WIDE AWAKE ON COCOA when he set the code.</b>");
+  return n;
+}
+function renderBag() {
+  const a = $("bagArea");
+  if (state.phase !== "play") { a.innerHTML = ""; return; }
+  const n = notes();
+  a.innerHTML = `<div class="bag"><span class="lbl">Elf bag</span>
+      <span class="item ${state.inv.nose ? "have" : ""}"><span class="e">🔴</span>${state.inv.nose ? "Rudolph's nose" : "???"}</span>
+      <span class="item ${state.inv.ring ? "have" : ""}"><span class="e">🍬</span>${state.inv.ring ? "Candy-cane decoder ring" : "???"}</span>
+      <button class="iconbtn" id="nbBtn" aria-expanded="${state.notebookOpen}">📓 Elf Notebook (${n.length})</button></div>
+    ${state.notebookOpen ? `<div class="notebook" style="margin-top:10px"><h3>Elf Notebook</h3>${n.length ? `<ul>${n.map((x) => `<li>${x}</li>`).join("")}</ul>` : `<p class="empty" style="margin:0">Clues you find will be written here automatically.</p>`}</div>` : ""}`;
+  $("nbBtn").onclick = () => { state.notebookOpen = !state.notebookOpen; save(); renderBag(); };
+}
+
+/* ===================== views ===================== */
+function render() {
+  renderTop(); renderBag();
+  const v = $("view");
+  if (state.phase === "intro") return renderIntro(v);
+  if (state.phase === "escaped") return renderEnd(v);
+  ({ yard: renderYard, mail: renderMail, work: renderWork, lab: renderLab, stable: renderStable, vault: renderVault })[state.view](v);
+}
+function renderTop() {
+  const mins = minutesElapsed();
+  $("clockTime").textContent = state.start ? fmtClock(mins) : "11:20 PM";
+  $("clock").classList.toggle("late", mins >= 40);
+  $("clockSub").textContent = !state.start ? "The sleigh launches at midnight" : mins >= 40 ? "Past midnight! Keep going!" : `${Math.max(0, Math.ceil(40 - mins))} min until midnight`;
+}
+setInterval(() => { if (state.phase === "play") renderTop(); }, 1000);
+
+function renderIntro(v) {
+  v.innerHTML = `<section class="card">
+    <div class="eyebrow"><span>Christmas Eve · The North Pole</span><span>4 buildings · 1 vault</span></div>
+    <h2 class="room">Santa Forgot the Code!</h2>
+    <p class="story">At 11:20 PM on Christmas Eve, a giant glass ornament fell off the workshop tree and bonked Santa on the head. He's fine... except he can't remember the code to the Sleigh Vault. No code, no sleigh. No sleigh, no Christmas.</p>
+    <p class="story">You're elves. Search the North Pole, solve the psych puzzles, and help Santa remember before the sleigh launches at midnight.</p>
+    <h3>How it works</h3>
+    <ul class="rules">
+      <li><b>Search each building.</b> Click objects to examine them. Some hide clues, some are just decorations.</li>
+      <li><b>Spell out the psych terms</b> to open locks. Some letters are filled in for you, and a term turns green when it's spelled right.</li>
+      <li><b>Items you find are needed in other buildings.</b> Two buildings are locked until you have the right tool.</li>
+      <li>Clues go into your <b>Elf Notebook</b> automatically. You'll need them at the Sleigh Vault.</li>
+      <li>Notes are okay. <b>No phones, no searching.</b> Hints cost 2 minutes each.</li>
+    </ul>
+    <div class="who">
+      <label for="teamNames">Team names<input id="teamNames" type="text" autocomplete="off" placeholder="e.g., Maya Lopez & Sam Cho" value="${esc(state.names)}"></label>
+      <label for="teamPeriod">Period<input id="teamPeriod" type="text" autocomplete="off" value="${esc(state.period)}"></label>
+    </div>
+    <div class="row"><button class="btn" id="startBtn">Start (the clock begins)</button></div>
+  </section>`;
+  $("teamNames").oninput = (e) => { state.names = e.target.value; save(); };
+  $("teamPeriod").oninput = (e) => { state.period = e.target.value; save(); };
+  $("startBtn").onclick = () => { state.phase = "play"; state.start = Date.now(); state.view = "yard"; save(); sfx.bells(); render(); };
+}
+
+function renderYard(v) {
+  const st = (k) => {
+    if (state[k].done) return ["done", "Solved"];
+    if (k === "lab" && !state.lab.door) return [state.inv.ring ? "" : "locked", state.inv.ring ? "Door sign in code. You have something that might read it." : "Locked: the door sign is written in a strange code."];
+    if (k === "stable" && !state.stable.door) return [state.inv.nose ? "" : "locked", state.inv.nose ? "Too dark to read the door. You have a light now." : "Locked: something is written on the door, but it's too dark to read."];
+    return ["", "Open"];
+  };
+  const blds = Object.entries(ROOMS).map(([k, r]) => { const [c, s] = st(k); return `<button class="bld ${c}" data-go="${k}"><span class="ico">${r.ico}</span><span><span class="nm">${r.name}</span><span class="tp">${r.topic}</span><span class="st">${s}</span></span></button>`; }).join("");
+  v.innerHTML = `<section class="card">
+    <div class="eyebrow"><span>The North Pole yard</span><span>${Object.keys(ROOMS).filter((k) => state[k].done).length} of 4 buildings solved</span></div>
+    <h2 class="room">Where to first?</h2>
+    <p class="muted">Snow crunches underfoot. The Mailroom and the Workshop are lit up. The Testing Lab and the Stable look locked.</p>
+    <div class="yard">${blds}
+      <button class="bld vault" data-go="vault"><span class="ico">🛷</span><span><span class="nm">The Sleigh Vault</span><span class="tp">2.6 Context-dependent memory · the finale</span><span class="st">Santa is waiting here, trying to remember.</span></span></button>
+    </div>
+    <div class="row noprint" style="margin-top:16px"><button class="btn ghost" id="resetBtn">Start over</button></div><div id="confirmBox"></div>
+  </section>`;
+  v.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => { sfx.door(); go(b.dataset.go); }));
+  $("resetBtn").onclick = () => {
+    $("confirmBox").innerHTML = `<div class="confirm"><p>Erase all progress and restart the clock?</p><div class="row"><button class="btn" id="yesReset">Yes, start over</button><button class="btn ghost" id="noReset">Keep playing</button></div></div>`;
+    $("yesReset").onclick = () => { const keep = { names: state.names, period: state.period }; state = Object.assign(fresh(), keep); save(); render(); };
+    $("noReset").onclick = () => { $("confirmBox").innerHTML = ""; };
+  };
+}
+
+// Scene: objects are [emoji, label, examine(state) -> html]
+function sceneHtml(objs) {
+  return `<div class="scene ${state.shine ? "shining" : ""}">${objs.map((o, i) => `<button class="obj" data-obj="${i}"><span class="e">${o[0]}</span><span>${esc(o[1])}</span></button>`).join("")}</div><div class="examine" id="examine"><span class="muted">Click something to examine it.</span></div>`;
+}
+function wireScene(objs) {
+  document.querySelectorAll("[data-obj]").forEach((b) => (b.onclick = () => {
+    b.classList.add("seen");
+    const before = JSON.stringify(state.found);
+    $("examine").innerHTML = objs[+b.dataset.obj][2]();
+    if (JSON.stringify(state.found) !== before) { save(); sfx.good(); renderBag(); }
+  }));
+}
+
+/* ---------- Mailroom ---------- */
+function renderMail(v) {
+  const st = state.mail;
+  const objs = [
+    ["🗄️", "Sorting cabinet", () => st.done ? "The cabinet is open and empty. You already took Rudolph's nose." : "A cabinet with six combination dials, one for each letter on the sorting table. It won't budge."],
+    ["📒", "Naughty-or-Nice ledger", () => {
+      if (!state.shine) return "Pages and pages of names. One page near the back looks completely blank.";
+      state.found.red = true;
+      return `Under the red glow, writing appears on the blank page:<br><span class="redink">"Note to self: I set the new vault code in the place where toys are TESTED. —S.C."</span><br><span class="found">Added to your Elf Notebook.</span>`;
+    }],
+    ["🔥", "Fireplace", () => "Warm and crackly. A single stocking hangs here to dry. Nothing useful."],
+    ["⚖️", "Postage scale", () => state.shine ? "Red light bounces off the metal. Still just a scale." : "It weighs letters, not memories."],
+    ["🪟", "Frosty window", () => "Across the yard you can see the Reindeer Stable. Something is written on its door, but it's far too dark to read from here."],
+    ["✉️", "Mail sacks", () => "Millions of letters. The six on the sorting table seem to be the important ones."],
+  ];
+  v.innerHTML = `<section class="card">${backBar("mail")}
+    <h2 class="room">The Mailroom</h2>
+    <p>Letters to Santa are piled to the ceiling. Six are pinned to the sorting table, and each one describes a memory mistake. The sorting cabinet's six dials only open when every letter is labeled with its memory error.</p>
+    <div class="step"><b>1</b><span>Search the room.</span></div>
+    ${sceneHtml(objs)}
+    <div class="step"><b>2</b><span>Fill in the memory error each letter shows.</span></div>
+    <div class="letters" id="mailBox">${MAIL.map((m, i) => `<div class="letter"><div>Dear Santa, ${esc(m.text)}<br>— ${esc(m.from)}</div><div id="mp${i}"></div></div>`).join("")}</div>
+    ${st.done ? "" : `<div class="row" style="margin-top:12px"><button class="btn" id="mailCheck">Turn the cabinet dials</button></div>`}
+    <div class="toast" id="mailToast"></div>
+    ${st.done ? `<div class="solved">🔓 The cabinet clicks open. Inside: <b>Rudolph's nose</b>, still glowing red. Use the <b>Shine</b> button at the top of any room to turn it on.</div>` : ""}
+    ${st.done ? (state.found.red ? "" : hintBlock("nose")) : hintBlock("mail")}
+  </section>`;
+  wireBack(); wireScene(objs);
+  if (st.done) wireHint("nose");
+  MAIL.forEach((m, i) => $("mp" + i).appendChild(phraseBoxes(dec(m.a), st.words[i], (val, ok) => { st.words[i] = val; save(); if (ok) sfx.good(); })));
+  if (st.done) return;
+  wireHint("mail");
+  $("mailCheck").onclick = () => wordLock(MAIL, st.words, (r) => r.a, () => { st.done = true; state.inv.nose = true; save(); sfx.unlock(); render(); }, "mailToast", "mailBox");
+}
+
+/* ---------- Workshop ---------- */
+function renderWork(v) {
+  const st = state.work;
+  const objs = [
+    ["🧰", "Santa's toolbox", () => st.done ? "Open and empty. You took the candy-cane decoder ring." : "Locked with seven little gears, one for each elf station. It won't open until every gear is set right."],
+    ["🗒️", "Santa's workbench", () => { state.found.jolly = true; return `A sticky note in Santa's curly handwriting:<br><span class="redink" style="color:#2d5a3f;text-shadow:none;background:var(--paper);padding:2px 8px;border-radius:4px;display:inline-block">"Remember: I was feeling JOLLY when I set the vault code! —S.C."</span><br><span class="found">Added to your Elf Notebook.</span>`; }],
+    ["📝", "Elf locker", () => "A note taped inside: \"I was GRUMPY all day. Again. —Grumbles.\" That's Grumbles the elf's handwriting, not Santa's."],
+    ["☕", "Cocoa mug", () => "Empty, with a ring of dried cocoa. Someone drank a LOT of cocoa in here."],
+    ["🚂", "Toy train", () => state.shine ? "In the red light: a tiny scratched message, \"Grumbles was here.\" Not helpful." : "It goes around the tree. Choo choo."],
+    ["🎁", "Wrapping station", () => "Rolls of paper, ribbons, and a sign: WRAP IT LIKE YOU MEAN IT."],
+  ];
+  v.innerHTML = `<section class="card">${backBar("work")}
+    <h2 class="room">The Toy Workshop</h2>
+    <p>Seven elves are hard at work, and each one is doing something with memory. Someone has been spelling words in gingerbread cookies on each workstation, but the cookies with letters iced on are only part of each word. Fill in the missing cookies to name the retrieval idea each elf shows, and Santa's toolbox will open.</p>
+    <div class="step"><b>1</b><span>Search the room.</span></div>
+    ${sceneHtml(objs)}
+    <div class="step"><b>2</b><span>Fill in the missing cookies with the retrieval idea each elf shows.</span></div>
+    <div class="cards2" id="workBox">${WORK.map((w, i) => `<div class="sc"><div class="who2">${esc(w.who)}</div><p>${esc(w.text)}</p><div id="wp${i}"></div></div>`).join("")}</div>
+    ${st.done ? "" : `<div class="row" style="margin-top:12px"><button class="btn" id="workCheck">Turn the toolbox gears</button></div>`}
+    <div class="toast" id="workToast"></div>
+    ${st.done ? `<div class="solved">🔓 The toolbox springs open. Inside: a <b>candy-cane decoder ring</b>. It turns like a dial, perfect for reading coded signs.</div>` : ""}
+    ${st.done ? "" : hintBlock("work")}
+  </section>`;
+  wireBack(); wireScene(objs);
+  WORK.forEach((w, i) => $("wp" + i).appendChild(phraseBoxes(dec(w.a), st.words[i], (val, ok) => { st.words[i] = val; save(); if (ok) sfx.good(); }, "cookie")));
+  if (st.done) return;
+  wireHint("work");
+  $("workCheck").onclick = () => wordLock(WORK, st.words, (r) => r.a, () => { st.done = true; state.inv.ring = true; save(); sfx.unlock(); render(); }, "workToast", "workBox");
+}
+
+/* ---------- Testing Lab ---------- */
+// Each code letter and its decoded partner share one peppermint wedge, so pairs read straight out from the center.
+function ringSVG(rot) {
+  const cx = 180, cy = 180, A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", R_OUT = 174, R_IN = 92, R_MID = 133;
+  const pt = (r, a) => `${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`;
+  let s = `<circle cx="${cx}" cy="${cy}" r="${R_OUT + 3}" fill="#f2c14e"/>`, markAngle = null;
+  for (let i = 0; i < 26; i++) {
+    const a0 = ((i - .5) / 26) * Math.PI * 2 - Math.PI / 2, a1 = ((i + .5) / 26) * Math.PI * 2 - Math.PI / 2, a = (i / 26) * Math.PI * 2 - Math.PI / 2;
+    const inner = A[(i - rot + 26) % 26], mark = inner === "A";
+    const fill = mark ? "#ffe9a8" : i % 2 ? "#fbf6ea" : "#f6d3cf";
+    s += `<path d="M${pt(R_IN, a0)} L${pt(R_OUT, a0)} A${R_OUT},${R_OUT} 0 0 1 ${pt(R_OUT, a1)} L${pt(R_IN, a1)} A${R_IN},${R_IN} 0 0 0 ${pt(R_IN, a0)} Z" fill="${fill}" stroke="#e0493d" stroke-width="1.2"/>`;
+    s += `<text x="${pt(158, a).split(",")[0]}" y="${+pt(158, a).split(",")[1] + 6}" text-anchor="middle" font-size="17" font-weight="700" fill="#8a1f16" font-family="JetBrains Mono, monospace">${A[i]}</text>`;
+    s += `<text x="${pt(112, a).split(",")[0]}" y="${+pt(112, a).split(",")[1] + 6}" text-anchor="middle" font-size="17" font-weight="700" fill="#14382c" font-family="JetBrains Mono, monospace">${inner}</text>`;
+    if (mark) markAngle = a;
+  }
+  // divider between the code ring (outside) and the decoded ring (inside)
+  s += `<circle cx="${cx}" cy="${cy}" r="${R_MID}" fill="none" stroke="#e0493d" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${R_IN - 1}" fill="#132a25" stroke="#f2c14e" stroke-width="2"/>`;
+  if (markAngle !== null) s += `<text x="${pt(74, markAngle).split(",")[0]}" y="${+pt(74, markAngle).split(",")[1] + 8}" text-anchor="middle" font-size="22">🍬</text>`;
+  s += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="12" fill="#f2c14e" font-family="JetBrains Mono, monospace">OUTSIDE = CODE</text><text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="12" fill="#f5f1e8" font-family="JetBrains Mono, monospace">INSIDE = REAL</text>`;
+  return `<svg id="ring" viewBox="0 0 360 360" role="img" aria-label="Decoder ring: each wedge pairs an outer code letter with the real letter inside it">${s}</svg>`;
+}
+// The same pairs as two straight rows, so students can read across instead of around.
+function stripHTML(rot) {
+  const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const half = (from) => `<table class="strip"><tr><th>Code</th>${[...A.slice(from, from + 13)].map((c) => `<td>${c}</td>`).join("")}</tr><tr><th>Real</th>${[...A.slice(from, from + 13)].map((c, k) => { const inner = A[(from + k - rot + 26) % 26]; return `<td class="${inner === "A" ? "mk" : ""}">${inner}</td>`; }).join("")}</tr></table>`;
+  return half(0) + half(13);
+}
+function renderLab(v) {
+  const st = state.lab;
+  if (!st.door) {
+    v.innerHTML = `<section class="card">${backBar("lab")}
+      <h2 class="room">The Elf Testing Lab</h2>
+      <p>A heavy door with a keypad. The password sign is written in some kind of code.</p>
+      <div class="door"><div class="muted">Password sign:</div><div class="sign">${LAB_CIPHER}</div>
+        <label style="display:grid;gap:4px;color:var(--dim);font-size:14px">Type the password<input id="labPass" type="text" autocomplete="off" class="wide" value="${esc(st.pass)}"></label>
+        <button class="btn" id="labOpen">Enter password</button><div class="toast" id="labDoorToast"></div></div>
+      ${state.inv.ring ? `<h3>Use the candy-cane decoder ring</h3>
+        <p>Engraved on the ring: <q>Turn me until the 🍬 sits in the same wedge as the H.</q> Then find each letter of the sign on the <b>outside</b> (code) and read the letter <b>inside the same wedge</b> (real).</p>
+        <div class="ringwrap"><div id="ringBox">${ringSVG(st.rot)}</div><div class="row"><button class="btn ghost" id="ringL">⟲ Turn</button><button class="btn ghost" id="ringR">Turn ⟳</button></div></div>
+        <p class="muted" style="margin-top:10px">The same pairs, laid out flat (the 🍬 wedge is highlighted):</p><div id="stripBox">${stripHTML(st.rot)}</div>`
+      : `<p class="muted">The letters look scrambled. Maybe a tool from one of the other buildings could decode them.</p>`}
+      ${hintBlock("lab")}
+    </section>`;
+    wireBack(); wireHint("lab");
+    $("labPass").oninput = (e) => { st.pass = e.target.value; save(); };
+    $("labOpen").onclick = () => { if (norm(st.pass) === dec(LAB_PASS)) { st.door = true; save(); sfx.unlock(); render(); } else miss($("labDoorToast"), $("labPass")); };
+    if (state.inv.ring) {
+      const turn = (d) => { st.rot = (st.rot + d + 26) % 26; save(); $("ringBox").innerHTML = ringSVG(st.rot); $("stripBox").innerHTML = stripHTML(st.rot); tone([400 + st.rot * 12], .06, "square", .02); };
+      $("ringL").onclick = () => turn(-1); $("ringR").onclick = () => turn(1);
+    }
+    return;
+  }
+  const objs = [
+    ["📊", "Score charts", () => "Three tests, each given TWICE to the same four elves. The charts are copied into the table below."],
+    ["🧪", "Testing booth", () => "A quiet booth with a timer and a printed instruction card. Every elf gets the exact same setup here."],
+    ["🗂️", "Pip's file", () => st.qDone ? "PIP'S FILE: Chronological age: 200 years (young for an elf). Mental age on Test B: performs like an average 244-year-old elf." : "A folder labeled PIP: STAR ELF. It's clipped shut until the lab questions are answered."],
+    ["🍪", "Cookie jar", () => state.shine ? "Red light shows a cookie-shaped smudge. Someone took the 'Cookie Eating Test' very seriously." : "Labeled TEST C SUPPLIES. Half empty."],
+  ];
+  const tests = `<div class="tablewrap"><table class="data"><thead><tr><th>Elf</th><th>Test A: Wrapping Speed<br>trial 1 / trial 2</th><th>Test B: Toy Assembly<br>trial 1 / trial 2</th><th>Test C: Cookie Eating<br>trial 1 / trial 2</th></tr></thead><tbody>
+    <tr><td>Pip</td><td>95 / 41</td><td>92 / 91</td><td>60 / 61</td></tr>
+    <tr><td>Jingle</td><td>38 / 88</td><td>74 / 75</td><td>88 / 87</td></tr>
+    <tr><td>Twinkle</td><td>70 / 22</td><td>81 / 80</td><td>45 / 46</td></tr>
+    <tr><td>Buddy</td><td>15 / 79</td><td>66 / 68</td><td>97 / 96</td></tr></tbody></table></div>
+    <p class="muted" style="font-size:15px">Test A and Test B are meant to measure toy-building skill. Test C was added by Grumbles, who claims cookie eating predicts toy-building.</p>`;
+  v.innerHTML = `<section class="card">${backBar("lab")}
+    <h2 class="room">The Elf Testing Lab</h2>
+    <p>This is where every toy, and every elf, gets tested. Three elf "toy-building tests" sit on the bench. Figure out which ones you can trust.</p>
+    <div class="step"><b>1</b><span>Search the room.</span></div>
+    ${sceneHtml(objs)}
+    <div class="step"><b>2</b><span>Study the test data and answer the lab questions.</span></div>
+    ${tests}
+    <div class="cards2" id="labBox">${LAB_Q.map((q, i) => `<div class="sc"><p>${esc(q.q)}</p>${q.opts ? selectHtml("l" + i, q.opts, st.ans[i], st.qDone) : `<div id="lp${i}"></div>`}</div>`).join("")}</div>
+    ${st.qDone ? "" : `<div class="row" style="margin-top:12px"><button class="btn" id="labCheck">Submit the lab answers</button></div>`}
+    <div class="toast" id="labToast"></div>
+    ${st.qDone ? `<div class="step"><b>3</b><span>Search the lab for the data you need. Then use the historical ratio IQ formula to calculate the star elf's IQ.</span></div>
+      <div class="lockrow" id="iqLock"><label for="iq">Star elf's IQ<input id="iq" type="number" inputmode="numeric" value="${esc(st.iq)}" ${st.done ? "disabled" : ""}></label>${st.done ? "" : `<button class="btn" id="iqCheck">Record it</button>`}</div><div class="toast" id="iqToast"></div>` : ""}
+    ${st.done ? `<div class="solved">📓 Pip's IQ of ${LAB_IQ} is written in your Elf Notebook. Test B is the one to trust: consistent across trials (reliable) and measuring what it claims to (valid).</div>` : ""}
+    ${st.done ? "" : hintBlock("lab")}
+  </section>`;
+  wireBack(); wireScene(objs);
+  LAB_Q.forEach((q, i) => {
+    if (q.opts) { const s = $("l" + i); s.onchange = () => { st.ans[i] = +s.value; save(); }; }
+    else $("lp" + i).appendChild(phraseBoxes(dec(q.w), st.words[i], (val, ok) => { st.words[i] = val; save(); if (ok) sfx.good(); }));
+  });
+  if (st.done) return;
+  wireHint("lab");
+  if (!st.qDone) {
+    $("labCheck").onclick = () => {
+      const t = $("labToast");
+      if (LAB_Q.some((q, i) => q.opts && st.ans[i] < 0)) return toast(t, "Answer every question first.", false);
+      const right = LAB_Q.filter((q, i) => q.opts ? st.ans[i] === q.a : (st.words[i] || "") === dec(q.w)).length;
+      if (right === LAB_Q.length) { st.qDone = true; save(); sfx.good(); render(); return; }
+      miss(t, $("labBox")); t.textContent += ` (${right} of ${LAB_Q.length} are right so far.)`;
+    };
+  } else {
+    $("iq").oninput = (e) => { st.iq = e.target.value; save(); };
+    $("iqCheck").onclick = () => { if (+st.iq === LAB_IQ) { st.done = true; save(); sfx.unlock(); render(); } else miss($("iqToast"), $("iqLock")); };
+  }
+}
+
+/* ---------- Stable ---------- */
+function renderStable(v) {
+  const st = state.stable;
+  if (!st.door) {
+    v.innerHTML = `<section class="card">${backBar("stable")}
+      <h2 class="room">The Reindeer Stable</h2>
+      <p>The stable door has a word latch. Something is written on the door, but it's pitch black out here.</p>
+      <div class="door"><div class="dark ${state.shine ? "lit" : ""}" aria-live="polite">${state.shine ? "The latch opens for the word that names believing your intelligence can grow with effort and practice." : "(too dark to read)"}</div>
+        <label style="display:grid;gap:4px;color:var(--dim);font-size:14px">Latch word<input id="stDoor" type="text" autocomplete="off" class="wide" value="${esc(st.doorIn)}"></label>
+        <button class="btn" id="stOpen">Try the latch</button><div class="toast" id="stDoorToast"></div></div>
+      ${state.inv.nose ? `<p class="muted">You have Rudolph's nose. Use the <b>Shine</b> button at the top.</p>` : `<p class="muted">You need some kind of light. Maybe something in another building glows.</p>`}
+      ${hintBlock("stable")}
+    </section>`;
+    wireBack(); wireHint("stable");
+    $("stDoor").oninput = (e) => { st.doorIn = e.target.value; save(); };
+    $("stOpen").onclick = () => { if (STABLE_DOOR.map(dec).includes(norm(st.doorIn))) { st.door = true; state.shine = false; save(); sfx.unlock(); render(); } else miss($("stDoorToast"), $("stDoor")); };
+    return;
+  }
+  const objs = [
+    ["🧾", "Trainer's clipboard", () => "Flight-test notes for each reindeer. They're copied onto the stall cards below."],
+    ["🧭", "Navigation test", () => st.qDone ? "THE SLEIGH NAVIGATION TEST. A sticky note: \"Hasn't been updated in years! Reindeer now score 15 points higher on it than when it was first normed.\"" : "A dusty test booklet, tied shut with ribbon until the stall cards are sorted."],
+    ["🪵", "Stall 9 (Santa's spot)", () => {
+      if (!st.done) return "Santa likes to sit here with his diary. A torn page is wedged under a hay bale, stuck tight. You'll have to finish the stable's puzzles before you can pull it free.";
+      state.found.cocoa = true;
+      return `You pull the torn diary page free:<br><span class="redink" style="color:#2d5a3f;text-shadow:none;background:var(--paper);padding:2px 8px;border-radius:4px;display:inline-block">"Dear Diary, I set the new vault code tonight. I was WIDE AWAKE ON MY THIRD MUG OF COCOA. —S.C."</span><br><span class="found">Added to your Elf Notebook.</span>`;
+    }],
+    ["🥕", "Carrot bin", () => state.shine ? "In the red light, a carrot looks like a very sad lightsaber." : "Snacks for the reindeer. Rudolph's bin is suspiciously empty."],
+    ["🔔", "Harness bells", () => { sfx.bells(); return "Jingle jingle. Very festive. Not a clue."; }],
+  ];
+  v.innerHTML = `<section class="card">${backBar("stable")}
+    <h2 class="room">The Reindeer Stable</h2>
+    <p>Warm, hay-scented, and full of reindeer who take their flight tests VERY seriously. Each stall card describes an idea about intelligence.</p>
+    <div class="step"><b>1</b><span>Search the stable.</span></div>
+    ${sceneHtml(objs)}
+    <div class="step"><b>2</b><span>Fill in the intelligence idea each stall card shows.</span></div>
+    <div class="cards2" id="stBox">${STABLE.map((s, i) => `<div class="sc"><div class="who2">${esc(s.who)}</div><p>${esc(s.text)}</p><div id="sp${i}"></div></div>`).join("")}</div>
+    ${st.qDone ? "" : `<div class="row" style="margin-top:12px"><button class="btn" id="stCheck">Untie the navigation test</button></div>`}
+    <div class="toast" id="stToast"></div>
+    ${st.qDone ? `<div class="step"><b>3</b><span>Search the stable for the data you need. Then use the Flynn effect to figure out how many decades ago the sleigh's navigation test was normed.</span></div>
+      <div class="lockrow" id="decLock"><label for="decs">Decades ago<input id="decs" type="number" inputmode="numeric" value="${esc(st.dec)}" ${st.done ? "disabled" : ""}></label>${st.done ? "" : `<button class="btn" id="decCheck">Record it</button>`}</div><div class="toast" id="decToast"></div>` : ""}
+    ${st.done ? `<div class="solved">📓 ${STABLE_DECADES} decades is written in your Elf Notebook. Santa spends a lot of time in this stable... maybe he left something else behind.</div>` : ""}
+    ${st.done ? "" : hintBlock("stable")}
+  </section>`;
+  wireBack(); wireScene(objs);
+  STABLE.forEach((s, i) => $("sp" + i).appendChild(phraseBoxes(dec(s.a), st.words[i], (val, ok) => { st.words[i] = val; save(); if (ok) sfx.good(); })));
+  if (st.done) return;
+  wireHint("stable");
+  if (!st.qDone) {
+    $("stCheck").onclick = () => wordLock(STABLE, st.words, (r) => r.a, () => { st.qDone = true; save(); sfx.good(); render(); }, "stToast", "stBox");
+  } else {
+    $("decs").oninput = (e) => { st.dec = e.target.value; save(); };
+    $("decCheck").onclick = () => { if (+st.dec === STABLE_DECADES) { st.done = true; save(); sfx.unlock(); render(); } else miss($("decToast"), $("decLock")); };
+  }
+}
+
+/* ---------- Vault ---------- */
+function renderVault(v) {
+  const st = state.vault;
+  const sel = (id, opts, val, dis) => `<select id="${id}" ${dis ? "disabled" : ""}>${opts.map((o, i) => `<option value="${i}" ${val === i ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  v.innerHTML = `<section class="card">${backBar(null)}
+    <h2 class="room">The Sleigh Vault</h2>
+    <div class="santa"><span class="e">🎅</span><p>"Ho ho... oh no. I set that code months ago, but it's just GONE. They say memories come back best in the same context where you made them. If you could help me get back to exactly how things were that night..."</p></div>
+    <div class="step"><b>1</b><span>Recreate the context Santa was in when he set the code. Use your Elf Notebook.</span></div>
+    <div class="ctx" id="ctxBox">
+      <label><b>Context-dependent memory</b>Where was Santa?${sel("vPlace", VAULT.place, st.place, st.ctx)}</label>
+      <label><b>Mood-congruent memory</b>What mood was he in?${sel("vMood", VAULT.mood, st.mood, st.ctx)}</label>
+      <label><b>State-dependent memory</b>What physical state was he in?${sel("vState", VAULT.state, st.state, st.ctx)}</label>
+    </div>
+    ${st.ctx ? "" : `<div class="row" style="margin-top:12px"><button class="btn gold" id="ctxBtn">Take Santa there</button></div>`}
+    <div class="toast" id="ctxToast"></div>
+    ${st.ctx ? `<div class="santa"><span class="e">🎅</span><p>"The Testing Lab... feeling jolly... cocoa in hand... YES! It's coming back! The code was <b>the star elf's IQ</b>, followed by <b>how many decades since the navigation test was normed</b>!"</p></div>
+      <div class="step"><b>2</b><span>Enter the four-digit vault code.</span></div>
+      <div class="keypad" id="keypad">${[0, 1, 2, 3].map((i) => `<input type="text" inputmode="numeric" maxlength="1" data-k="${i}" aria-label="Code digit ${i + 1}" value="${esc(st.code[i] && st.code[i] !== " " ? st.code[i] : "")}">`).join("")}<button class="btn" id="openVault">Open the vault</button></div>
+      <div class="toast" id="vaultToast"></div>` : ""}
+    ${hintBlock("vault")}
+  </section>`;
+  wireBack(); wireHint("vault");
+  if (!st.ctx) {
+    ["vPlace", "vMood", "vState"].forEach((id, k) => { $(id).onchange = (e) => { st[["place", "mood", "state"][k]] = +e.target.value; save(); }; });
+    $("ctxBtn").onclick = () => {
+      const t = $("ctxToast");
+      if (!st.place || !st.mood || !st.state) return toast(t, "Choose a place, a mood, and a state.", false);
+      const right = (st.place === VAULT.placeOk) + (st.mood === VAULT.moodOk) + (st.state === VAULT.stateOk);
+      if (right === 3) { st.ctx = true; save(); sfx.bells(); render(); return; }
+      miss(t, $("ctxBox")); t.textContent = `Santa frowns. "Hmm, ${right} of those feel right... but not all three."`;
+    };
+    return;
+  }
+  const ks = [...v.querySelectorAll("[data-k]")];
+  ks.forEach((inp, i) => {
+    inp.oninput = () => { inp.value = inp.value.replace(/\D/g, "").slice(-1); st.code = ks.map((x) => x.value || " ").join(""); save(); if (inp.value && ks[i + 1]) ks[i + 1].focus(); };
+    inp.onkeydown = (e) => { if (e.key === "Backspace" && !inp.value && ks[i - 1]) ks[i - 1].focus(); if (e.key === "Enter") $("openVault").click(); };
+  });
+  $("openVault").onclick = () => {
+    const code = ks.map((x) => x.value).join("");
+    if (code !== CODE) return miss($("vaultToast"), $("keypad"));
+    state.phase = "escaped"; state.end = Date.now(); save();
+    sfx.unlock(); setTimeout(() => sfx.bells(), 600);
+    render(); window.scrollTo(0, 0);
+  };
+}
+
+/* ---------- Results ---------- */
+function rankFor(m) {
+  if (m < 20) return ["Santa's Head Elf", "Under 20 minutes. Santa is promoting you on the spot."];
+  if (m < 30) return ["Sleigh Crew", "Under 30 minutes. The reindeer barely had time to stretch."];
+  if (m < 40) return ["Launched On Time", "You beat midnight. Christmas is saved!"];
+  return ["Launched Late, Delivered Anyway", "Past midnight, but Santa flew extra fast. Every present still arrived."];
+}
+function renderEnd(v) {
+  const mins = minutesElapsed(), [rank, line] = rankFor(mins);
+  const hintsUsed = Object.values(state.hints).reduce((a, b) => a + b, 0);
+  const rows = [
+    ["Mailroom (2.7)", MAIL.map((m) => dec(m.a)).join(", "), "Rudolph's nose; clue: place where toys are tested"],
+    ["Toy Workshop (2.6)", WORK.map((w) => dec(w.a)).join(", "), "Decoder ring; clue: jolly"],
+    ["Testing Lab (2.8)", "Password MEASURE; Test C reliable not valid; Test A unreliable; Test B reliable and valid; standardization; aptitude; achievement", "Pip's IQ = 244 ÷ 200 × 100 = " + LAB_IQ],
+    ["Reindeer Stable (2.8)", "Latch GROWTH (mindset); " + STABLE.map((s) => dec(s.a)).join(", "), "15 ÷ 3 = " + STABLE_DECADES + " decades; clue: cocoa"],
+    ["Sleigh Vault (2.6)", "Context-dependent: Testing Lab; mood-congruent: jolly; state-dependent: wide awake on cocoa", "Code " + CODE],
+  ];
+  v.innerHTML = `<section class="card">
+    <div class="eyebrow"><span>Vault opened at ${fmtClock(mins)}</span><span>The North Pole</span></div>
+    <h2 class="room">1225: Christmas Day! The sleigh is airborne!</h2>
+    <div class="rank">${rank}</div>
+    <p>${line}</p>
+    <div class="stats">
+      <div class="stat"><b>${fmtDur(mins)}</b><span>total time (with hint penalties)</span></div>
+      <div class="stat"><b>${fmtClock(mins)}</b><span>launch time</span></div>
+      <div class="stat"><b>${hintsUsed}</b><span>hints used (+${state.penalty} min)</span></div>
+      <div class="stat"><b>${state.wrong}</b><span>wrong guesses</span></div>
+    </div>
+    <h3>Decoding sheet</h3>
+    <div style="overflow-x:auto"><table class="sheet"><thead><tr><th>Building</th><th>Psych answers</th><th>What it unlocked</th></tr></thead><tbody>
+      ${rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}
+    </tbody></table></div>
+    <div class="who">
+      <label for="teamNames">Team names<input id="teamNames" type="text" autocomplete="off" value="${esc(state.names)}"></label>
+      <label for="teamPeriod">Period<input id="teamPeriod" type="text" autocomplete="off" value="${esc(state.period)}"></label>
+    </div>
+    <p class="print-only">Santa Forgot · AP Psychology Unit 2 escape room · completed ${esc(new Date(state.end).toLocaleString())}</p>
+    <div class="row"><button class="btn" id="printBtn">Print / Save as PDF</button><button class="btn ghost" id="againBtn">Play again</button></div>
+    <p class="toast bad" id="printNote" hidden>Type your team names before printing.</p>
+    <div id="confirmBox"></div>
+  </section>`;
+  $("teamNames").oninput = (e) => { state.names = e.target.value; e.target.classList.remove("need"); $("printNote").hidden = true; save(); };
+  $("teamPeriod").oninput = (e) => { state.period = e.target.value; save(); };
+  $("printBtn").onclick = () => {
+    if (!state.names.trim()) { $("teamNames").classList.add("need"); $("printNote").hidden = false; $("teamNames").focus(); return; }
+    printWithFileName(state.names, state.period, "Santa Forgot");
+  };
+  $("againBtn").onclick = () => {
+    $("confirmBox").innerHTML = `<div class="confirm"><p>Start a new game? This clears your results.</p><div class="row"><button class="btn" id="yesReset">Yes, play again</button><button class="btn ghost" id="noReset">Keep my results</button></div></div>`;
+    $("yesReset").onclick = () => { const keep = { names: state.names, period: state.period }; state = Object.assign(fresh(), keep); save(); render(); };
+    $("noReset").onclick = () => { $("confirmBox").innerHTML = ""; };
+  };
+}
+
+// Chrome uses the page title as the default PDF file name, so set it just for the print.
+function printWithFileName(name, period, game) {
+  const clean = (s) => String(s || "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
+  const d = new Date(), date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const p = clean(period);
+  const parts = [clean(name), p && (/^\d+$/.test(p) ? "Period " + p : p), game, date].filter(Boolean);
+  const old = document.title;
+  document.title = parts.join(" - ");
+  addEventListener("afterprint", () => { document.title = old; }, { once: true });
+  window.print();
+}
+
+/* ---------- snow ---------- */
+(function snow() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = $("snow"), x = c.getContext("2d"); let flakes = [], W = 0, H = 0;
+  const size = () => { W = c.width = innerWidth; H = c.height = innerHeight; flakes = Array.from({ length: Math.min(90, Math.floor(W / 14)) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2 + .6, s: Math.random() * .5 + .25, d: Math.random() * Math.PI * 2 })); };
+  size(); addEventListener("resize", size);
+  (function tick() {
+    x.clearRect(0, 0, W, H); x.fillStyle = "rgba(245,241,232,.75)";
+    flakes.forEach((f) => { f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .3; if (f.y > H) { f.y = -4; f.x = Math.random() * W; } x.beginPath(); x.arc(f.x, f.y, f.r, 0, Math.PI * 2); x.fill(); });
+    requestAnimationFrame(tick);
+  })();
+})();
+
+$("soundBtn").onclick = () => { soundOn = !soundOn; $("soundBtn").textContent = soundOn ? "Sound on" : "Sound off"; $("soundBtn").setAttribute("aria-pressed", soundOn); };
+render();
+</script>
