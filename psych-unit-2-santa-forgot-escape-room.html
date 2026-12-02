@@ -295,10 +295,11 @@ const VAULT = {
 };
 const CODE = "1225";
 
+// The yard shows buildings in this order.
 const ROOMS = {
+  lab: { ico: "🧪", name: "The Elf Testing Lab", topic: "2.8 Measuring intelligence" },
   mail: { ico: "📮", name: "The Mailroom", topic: "2.7 Forgetting" },
   work: { ico: "🛠️", name: "The Toy Workshop", topic: "2.6 Retrieval" },
-  lab: { ico: "🧪", name: "The Elf Testing Lab", topic: "2.8 Measuring intelligence" },
   stable: { ico: "🦌", name: "The Reindeer Stable", topic: "2.8 Theories and issues" },
 };
 const HINTS = {
@@ -307,10 +308,14 @@ const HINTS = {
   nose: ["Rudolph's nose is more than a light. Some messages at the North Pole were written in red ink that only shows up under its glow. Look for pages that seem blank."],
   work: ["No cues is recall; picking from options is recognition. Being back in the same place, mood, or body state as when you learned something is context-dependent, mood-congruent, or state-dependent memory.",
          "Quizzing yourself is the testing effect; thinking about your own thinking is metacognition. Also search the room: Santa leaves notes to himself on his workbench."],
-  lab: ["The door sign is in a shift cipher. Turn the decoder ring until the 🍬 is in the same wedge as the H. Then find each sign letter on the outside and read the letter inside the same wedge (or use the flat strip below the ring).",
-        "Reliable means consistent from trial 1 to trial 2. Valid means it measures what it claims to (toy-building, not cookie eating). IQ = mental age ÷ chronological age × 100."],
-  stable: ["The stable door is too dark to read. Use Rudolph's nose on it. The answer is a mindset.",
-           "Within-group variability is how much individuals inside one group differ. For the Flynn question: about 3 points per decade, so divide the rise by 3."],
+  labDoor: ["Maybe if you look around other areas you might find something to solve this code.",
+            "The door sign is in a shift cipher. Turn the decoder ring until the 🍬 is in the same wedge as the H. Then find each sign letter on the outside and read the letter inside the same wedge (or use the flat strip below the ring)."],
+  lab: ["Reliable means consistent from trial 1 to trial 2. Valid means it measures what it claims to (toy-building, not cookie eating).",
+        "Search the lab for the star elf's information. The historical ratio IQ formula is mental age ÷ chronological age × 100."],
+  stableDoor: ["Try using Rudolph's nose on the door.",
+               "Read the glowing words carefully. They describe a mindset about intelligence."],
+  stable: ["General intelligence (g) is one ability behind everything. Within-group variability is how much individuals inside one group differ.",
+           "Search the stable for test data. For the Flynn question: about 3 points per decade, so divide the rise by 3."],
   vault: ["Santa only remembers in the same context he was in when he set the code: the place (red ink in the Mailroom), the mood (the Workshop note), and the state (the diary page in the Stable).",
           "The code is Pip's IQ followed by the number of decades. Check your Elf Notebook."],
 };
@@ -320,7 +325,7 @@ const TAUNTS = ["Santa scratches his head. 'Hmm, no, that's not it.'", "An elf s
 const KEY = "santa-forgot-v2";
 function fresh() {
   return { phase: "intro", view: "yard", start: 0, end: 0, penalty: 0, wrong: 0, names: "", period: "", shine: false, notebookOpen: true,
-    hints: { mail: 0, nose: 0, work: 0, lab: 0, stable: 0, vault: 0 },
+    hints: { mail: 0, nose: 0, work: 0, labDoor: 0, lab: 0, stableDoor: 0, stable: 0, vault: 0 },
     inv: { nose: false, ring: false },
     found: { red: false, jolly: false, cocoa: false },
     mail: { words: Array(MAIL.length).fill(""), done: false },
@@ -427,12 +432,12 @@ function selectHtml(id, opts, val, disabled, cls) {
   return `<select id="${id}" ${disabled ? "disabled" : ""} ${cls ? `class="${cls}"` : ""}><option value="-1">Choose a term...</option>${opts.map((o, i) => `<option value="${i}" ${val === i ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
 }
 function hintBlock(room) {
-  const used = state.hints[room], list = HINTS[room];
+  const used = state.hints[room] || 0, list = HINTS[room];
   let h = `<div class="hint noprint"><div class="row"><span class="muted">Stuck? Each hint adds 2 minutes to the clock.</span>`;
   if (used < list.length) h += `<button class="btn ghost" id="hintBtn">Ask an elf for a hint (${used + 1} of ${list.length})</button>`;
   return h + `</div>${list.slice(0, used).map((t) => `<p>🧝 ${esc(t)}</p>`).join("")}</div>`;
 }
-function wireHint(room) { const b = $("hintBtn"); if (b) b.onclick = () => { state.hints[room]++; state.penalty += 2; save(); sfx.door(); render(); }; }
+function wireHint(room) { const b = $("hintBtn"); if (b) b.onclick = () => { state.hints[room] = (state.hints[room] || 0) + 1; state.penalty += 2; save(); sfx.door(); render(); }; }
 function backBar(room) {
   const r = ROOMS[room];
   return `<div class="row noprint" style="margin-bottom:12px"><button class="btn ghost" id="backBtn">← Back to the yard</button>${state.inv.nose ? `<button class="iconbtn ${state.shine ? "on" : ""}" id="shineBtn" aria-pressed="${state.shine}">🔴 ${state.shine ? "Rudolph's nose is ON" : "Shine Rudolph's nose"}</button>` : ""}</div>
@@ -491,7 +496,7 @@ function renderIntro(v) {
     <ul class="rules">
       <li><b>Search each building.</b> Click objects to examine them. Some hide clues, some are just decorations.</li>
       <li><b>Spell out the psych terms</b> to open locks. Some letters are filled in for you, and a term turns green when it's spelled right.</li>
-      <li><b>Items you find are needed in other buildings.</b> Two buildings are locked until you have the right tool.</li>
+      <li><b>Items you find may be needed in other buildings.</b></li>
       <li>Clues go into your <b>Elf Notebook</b> automatically. You'll need them at the Sleigh Vault.</li>
       <li>Notes are okay. <b>No phones, no searching.</b> Hints cost 2 minutes each.</li>
     </ul>
@@ -509,15 +514,13 @@ function renderIntro(v) {
 function renderYard(v) {
   const st = (k) => {
     if (state[k].done) return ["done", "Solved"];
-    if (k === "lab" && !state.lab.door) return [state.inv.ring ? "" : "locked", state.inv.ring ? "Door sign in code. You have something that might read it." : "Locked: the door sign is written in a strange code."];
-    if (k === "stable" && !state.stable.door) return [state.inv.nose ? "" : "locked", state.inv.nose ? "Too dark to read the door. You have a light now." : "Locked: something is written on the door, but it's too dark to read."];
-    return ["", "Open"];
+    return ["", "Not solved yet"];
   };
   const blds = Object.entries(ROOMS).map(([k, r]) => { const [c, s] = st(k); return `<button class="bld ${c}" data-go="${k}"><span class="ico">${r.ico}</span><span><span class="nm">${r.name}</span><span class="tp">${r.topic}</span><span class="st">${s}</span></span></button>`; }).join("");
   v.innerHTML = `<section class="card">
     <div class="eyebrow"><span>The North Pole yard</span><span>${Object.keys(ROOMS).filter((k) => state[k].done).length} of 4 buildings solved</span></div>
     <h2 class="room">Where to first?</h2>
-    <p class="muted">Snow crunches underfoot. The Mailroom and the Workshop are lit up. The Testing Lab and the Stable look locked.</p>
+    <p class="muted">Snow crunches underfoot. Four buildings stand around the yard, and the Sleigh Vault waits at the far end.</p>
     <div class="yard">${blds}
       <button class="bld vault" data-go="vault"><span class="ico">🛷</span><span><span class="nm">The Sleigh Vault</span><span class="tp">2.6 Context-dependent memory · the finale</span><span class="st">Santa is waiting here, trying to remember.</span></span></button>
     </div>
@@ -556,7 +559,7 @@ function renderMail(v) {
     }],
     ["🔥", "Fireplace", () => "Warm and crackly. A single stocking hangs here to dry. Nothing useful."],
     ["⚖️", "Postage scale", () => state.shine ? "Red light bounces off the metal. Still just a scale." : "It weighs letters, not memories."],
-    ["🪟", "Frosty window", () => "Across the yard you can see the Reindeer Stable. Something is written on its door, but it's far too dark to read from here."],
+    ["🪟", "Frosty window", () => "Snow is piling up on the windowsill. Across the yard, the Reindeer Stable sits dark and quiet."],
     ["✉️", "Mail sacks", () => "Millions of letters. The six on the sorting table seem to be the important ones."],
   ];
   v.innerHTML = `<section class="card">${backBar("mail")}
@@ -646,14 +649,13 @@ function renderLab(v) {
       <div class="door"><div class="muted">Password sign:</div><div class="sign">${LAB_CIPHER}</div>
         <label style="display:grid;gap:4px;color:var(--dim);font-size:14px">Type the password<input id="labPass" type="text" autocomplete="off" class="wide" value="${esc(st.pass)}"></label>
         <button class="btn" id="labOpen">Enter password</button><div class="toast" id="labDoorToast"></div></div>
-      ${state.inv.ring ? `<h3>Use the candy-cane decoder ring</h3>
-        <p>Engraved on the ring: <q>Turn me until the 🍬 sits in the same wedge as the H.</q> Then find each letter of the sign on the <b>outside</b> (code) and read the letter <b>inside the same wedge</b> (real).</p>
+      ${state.inv.ring ? `<h3>Your candy-cane decoder ring</h3>
+        <p>Engraved on the ring: <q>Turn me until the 🍬 sits in the same wedge as the H.</q></p>
         <div class="ringwrap"><div id="ringBox">${ringSVG(st.rot)}</div><div class="row"><button class="btn ghost" id="ringL">⟲ Turn</button><button class="btn ghost" id="ringR">Turn ⟳</button></div></div>
-        <p class="muted" style="margin-top:10px">The same pairs, laid out flat (the 🍬 wedge is highlighted):</p><div id="stripBox">${stripHTML(st.rot)}</div>`
-      : `<p class="muted">The letters look scrambled. Maybe a tool from one of the other buildings could decode them.</p>`}
-      ${hintBlock("lab")}
+        <p class="muted" style="margin-top:10px">The same pairs, laid out flat (the 🍬 wedge is highlighted):</p><div id="stripBox">${stripHTML(st.rot)}</div>` : ""}
+      ${hintBlock("labDoor")}
     </section>`;
-    wireBack(); wireHint("lab");
+    wireBack(); wireHint("labDoor");
     $("labPass").oninput = (e) => { st.pass = e.target.value; save(); };
     $("labOpen").onclick = () => { if (norm(st.pass) === dec(LAB_PASS)) { st.door = true; save(); sfx.unlock(); render(); } else miss($("labDoorToast"), $("labPass")); };
     if (state.inv.ring) {
@@ -716,14 +718,13 @@ function renderStable(v) {
   if (!st.door) {
     v.innerHTML = `<section class="card">${backBar("stable")}
       <h2 class="room">The Reindeer Stable</h2>
-      <p>The stable door has a word latch. Something is written on the door, but it's pitch black out here.</p>
-      <div class="door"><div class="dark ${state.shine ? "lit" : ""}" aria-live="polite">${state.shine ? "The latch opens for the word that names believing your intelligence can grow with effort and practice." : "(too dark to read)"}</div>
+      <p>The stable door has a word latch. You can feel something written on the door, but the light is out and you can't make out the words.</p>
+      <div class="door"><div class="dark ${state.shine ? "lit" : ""}" aria-live="polite">${state.shine ? "The latch opens for the word that names believing your intelligence can grow with effort and practice." : "(you can't make out the words)"}</div>
         <label style="display:grid;gap:4px;color:var(--dim);font-size:14px">Latch word<input id="stDoor" type="text" autocomplete="off" class="wide" value="${esc(st.doorIn)}"></label>
         <button class="btn" id="stOpen">Try the latch</button><div class="toast" id="stDoorToast"></div></div>
-      ${state.inv.nose ? `<p class="muted">You have Rudolph's nose. Use the <b>Shine</b> button at the top.</p>` : `<p class="muted">You need some kind of light. Maybe something in another building glows.</p>`}
-      ${hintBlock("stable")}
+      ${hintBlock("stableDoor")}
     </section>`;
-    wireBack(); wireHint("stable");
+    wireBack(); wireHint("stableDoor");
     $("stDoor").oninput = (e) => { st.doorIn = e.target.value; save(); };
     $("stOpen").onclick = () => { if (STABLE_DOOR.map(dec).includes(norm(st.doorIn))) { st.door = true; state.shine = false; save(); sfx.unlock(); render(); } else miss($("stDoorToast"), $("stDoor")); };
     return;
