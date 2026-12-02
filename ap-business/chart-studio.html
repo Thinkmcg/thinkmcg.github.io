@@ -93,13 +93,15 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--b
   .layout { grid-template-columns: 1fr; }
   .print-only { display: block; }
   .card, .chartbox { break-inside: avoid; border-color: #ccc; }
-  textarea { border: 0; padding: 0; min-height: 0; resize: none; overflow: visible; }
+  textarea { display: none !important; }
+  .print-copy { display: block !important; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; color: #111; border-left: 3px solid #ccc; padding: 2px 0 2px 10px; margin-top: 4px; }
 }
+.print-copy { display: none; }
 </style>
 
 <div class="wrap">
   <header class="top">
-    <div><h1>Chart <span>Studio</span></h1><p class="sub">Business Canvas Project · Part 5 · Topic 2.3 Data Visualization</p></div>
+    <div><h1>Chart <span>Studio</span></h1><p class="sub">Business Canvas Project · Part 4b · Topic 2.3 Data Visualization</p></div>
   </header>
   <p class="print-only" id="printHead"></p>
   <div class="layout">
@@ -364,5 +366,13 @@ function printWithFileName(name, period, label) {
   addEventListener("afterprint", () => { document.title = old; }, { once: true });
   window.print();
 }
+// Textareas clip long answers in print, so print a full-length text copy of each one instead.
+addEventListener("beforeprint", () => {
+  document.querySelectorAll("textarea").forEach((t) => {
+    let c = t.nextElementSibling;
+    if (!c || !c.classList.contains("print-copy")) { c = document.createElement("div"); c.className = "print-copy"; t.after(c); }
+    c.textContent = t.value;
+  });
+});
 renderAll();
 </script>
