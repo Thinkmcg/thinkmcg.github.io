@@ -107,9 +107,14 @@ aside { position: sticky; top: 12px; display: grid; gap: 12px; }
   :root { --bg: #fff; --panel: #fff; --soft: #f3f3f3; --ink: #111; --muted: #444; --line: #bbb; color-scheme: light; }
   html, body { background: #fff !important; }
   .tabs, .nav, .xp, .btn, .noprint, #station, aside { display: none !important; }
-  .layout { grid-template-columns: 1fr; }
-  #reviewPrint { display: block !important; }
+  /* Print as plain stacked blocks: some browsers (Safari, iPad) cut off grid content at page breaks. */
+  .wrap, .layout, main { display: block !important; max-width: none; padding: 0; }
+  #reviewPrint { display: block !important; overflow: visible; border: 0; padding: 0; }
+  .review dt { break-after: avoid; page-break-after: avoid; }
+  .review dd { overflow-wrap: anywhere; word-break: break-word; orphans: 3; widows: 3; }
+  #reviewPrint h3 { break-after: avoid; page-break-after: avoid; }
   .print-only { display: block; }
+  @page { margin: 0.6in; }
 }
 /* falling leaves in the header: decorative only */
 header.top { position: relative; overflow: hidden; }
