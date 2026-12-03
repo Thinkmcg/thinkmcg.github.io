@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disorder Dossier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: a case file. Header with progress, a left index of tabs (top chips on phones), and one open "page" of the file at a time. */
+:root {
+  --desk: #ece6d8; --paper: #fffdf7; --manila: #e8cf95; --ink: #1f2328; --muted: #5d636b; --line: #d9d2c1;
+  --accent: #1f5f8b; --stamp: #b3261e; --good: #2b7a4b; --warn: #a86a00; --hl: #fff3c4;
+  --f-type: "Special Elite", "Courier New", monospace; --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace; --f-read: "Source Serif 4", Georgia, serif; --r: 8px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --desk: #17191c; --paper: #202328; --manila: #5e4d27; --ink: #eceae4; --muted: #a8adb3; --line: #363a41;
+  --accent: #7fb6e0; --stamp: #f07b72; --good: #7cd29e; --warn: #f1b75a; --hl: #3b3520; color-scheme: dark; } }
+:root[data-theme="dark"] { --desk: #17191c; --paper: #202328; --manila: #5e4d27; --ink: #eceae4; --muted: #a8adb3; --line: #363a41;
+  --accent: #7fb6e0; --stamp: #f07b72; --good: #7cd29e; --warn: #f1b75a; --hl: #3b3520; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { background: var(--desk); color: var(--ink); margin: 0; }
+body { font-family: var(--f-body); font-size: 16.5px; line-height: 1.55; }
+a { color: var(--accent); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 16px; padding-block: 18px 48px; }
+
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px 24px; border-bottom: 3px double var(--ink); padding-bottom: 12px; margin-bottom: 16px; }
+.top h1 { font-family: var(--f-type); font-weight: 400; font-size: clamp(34px, 6vw, 54px); line-height: .95; margin: 0; }
+.top .sub { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; margin: 6px 0 0; }
+.prog { min-width: 240px; flex: 0 1 320px; }
+.prog .row1 { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.prog .bar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; margin-top: 6px; }
+.prog .bar i { display: block; height: 100%; width: 0; background: var(--good); transition: width .3s; }
+
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; align-items: start; }
+nav.index { position: sticky; top: 12px; background: var(--manila); border-radius: var(--r); padding: 10px; display: grid; gap: 4px; }
+nav.index .lbl { font-family: var(--f-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); opacity: .75; padding: 4px 6px; }
+.tab { font: inherit; font-size: 14.5px; text-align: left; cursor: pointer; border: 0; background: transparent; color: var(--ink); border-radius: 6px; padding: 7px 8px; display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.tab:hover { background: color-mix(in srgb, var(--paper) 45%, transparent); }
+.tab.on { background: var(--paper); font-weight: 700; }
+.tab[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.tab .st { font-family: var(--f-mono); font-size: 11px; flex: none; }
+.tab .st.done { color: var(--good); font-weight: 600; }
+.tab .st.lock { color: var(--muted); }
+
+.page { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(18px, 3.2vw, 34px); min-width: 0; position: relative; }
+.page .stamp { position: absolute; top: 18px; right: 18px; font-family: var(--f-type); font-size: 18px; color: var(--good); border: 3px solid var(--good); padding: 2px 10px; transform: rotate(-7deg); opacity: .9; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--stamp); margin-bottom: 6px; }
+h2 { font-family: var(--f-type); font-weight: 400; font-size: clamp(26px, 3.6vw, 34px); line-height: 1.1; margin: 0 0 12px; padding-right: 110px; }
+h3 { font-size: 18px; margin: 26px 0 8px; }
+p, li { max-width: 72ch; }
+.read { font-family: var(--f-read); font-size: 17.5px; line-height: 1.7; }
+.read p { margin: 0 0 14px; }
+.note { border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--paper)); padding: 12px 16px; border-radius: 0 var(--r) var(--r) 0; margin: 14px 0; }
+.note.warn { border-left-color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, var(--paper)); }
+.note.care { border-left-color: var(--stamp); background: color-mix(in srgb, var(--stamp) 8%, var(--paper)); }
+.note.college { border-left-color: #6d4fb3; background: color-mix(in srgb, #6d4fb3 8%, var(--paper)); }
+.note > :first-child { margin-top: 0; } .note > :last-child { margin-bottom: 0; }
+.cite { font-family: var(--f-read); font-size: 16px; padding-left: 2em; text-indent: -2em; margin: 6px 0; }
+.cite i { font-style: italic; }
+.page, .cite, .where li, .note, .result { overflow-wrap: anywhere; }
+.tag { display: inline-block; font-family: var(--f-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 1px 7px; border-radius: 4px; border: 1px solid currentColor; margin-right: 6px; vertical-align: 1px; }
+
+label.f { display: grid; gap: 6px; margin: 0 0 16px; font-weight: 600; }
+label.f .hint { font-weight: 400; color: var(--muted); font-size: 14.5px; }
+input[type="text"], input[type="number"], textarea, select { font: inherit; color: var(--ink); background: var(--paper); border: 1.5px solid var(--line); border-radius: 6px; padding: 9px 11px; width: 100%; min-width: 0; }
+textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.two { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+.wc { font-family: var(--f-mono); font-size: 12px; color: var(--muted); justify-self: end; }
+.wc.ok { color: var(--good); }
+.q { border-top: 1px dashed var(--line); padding-top: 14px; margin-top: 14px; }
+.q .qt { font-weight: 700; margin: 0 0 4px; }
+.q .search { font-size: 14.5px; color: var(--muted); margin: 0 0 8px; }
+.q .search code { font-family: var(--f-mono); background: var(--hl); padding: 1px 5px; border-radius: 4px; color: var(--ink); }
+.ansrow { display: grid; grid-template-columns: minmax(0, 1fr) 130px; gap: 10px; align-items: start; }
+.ansrow label { font-weight: 600; font-size: 14px; display: grid; gap: 4px; }
+
+.btn { font: inherit; font-weight: 700; cursor: pointer; border-radius: 6px; padding: 10px 16px; background: var(--ink); color: var(--paper); border: 1.5px solid var(--ink); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.small { padding: 6px 11px; font-size: 14px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.nav-row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+.where { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; margin: 8px 0 0; padding: 0; list-style: none; }
+.where li { font-size: 15px; }
+.where b { display: block; }
+.sources { border: 2px solid var(--manila); border-radius: var(--r); padding: 14px 16px; margin-top: 22px; background: color-mix(in srgb, var(--manila) 12%, var(--paper)); }
+.sources h3 { margin-top: 0; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.count { font-family: var(--f-mono); font-size: 13px; color: var(--warn); }
+.count.ok { color: var(--good); }
+.src { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; margin-bottom: 8px; }
+.src textarea { min-height: 62px; font-family: var(--f-read); }
+.ex { border: 1px dashed var(--line); border-radius: 6px; padding: 10px 12px; margin: 10px 0 12px; background: var(--paper); }
+.ex .kind { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+.ex.intext { font-size: 14.5px; margin: 0 0 10px; }
+.ex.intext .fmt { display: block; font-family: var(--f-read); font-size: 15.5px; margin: 6px 0; padding-left: 12px; border-left: 3px solid var(--manila); }
+.itc { border: 1.5px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 10px 0; }
+.itc.ok { border-color: var(--good); } .itc.miss { border-color: var(--stamp); }
+.itc-head { display: flex; gap: 10px; align-items: baseline; font-weight: 600; }
+.itc-st { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; flex: none; }
+.itc.ok .itc-st { color: var(--good); } .itc.miss .itc-st { color: var(--stamp); }
+.itc-ans { font-family: var(--f-read); font-size: 15px; color: var(--muted); margin: 6px 0; white-space: pre-wrap; max-height: 9em; overflow: auto; }
+.chk input:disabled + span { opacity: .55; }
+details.apa { margin-top: 6px; } details.apa summary { cursor: pointer; font-size: 14px; color: #6d4fb3; font-weight: 600; }
+
+.checker { border: 2px solid var(--accent); border-radius: var(--r); padding: 16px; margin-top: 16px; }
+.checker textarea { font-family: var(--f-read); min-height: 80px; }
+.result { margin-top: 10px; padding: 10px 14px; border-radius: 6px; font-weight: 600; }
+.result.bad { background: color-mix(in srgb, var(--stamp) 12%, var(--paper)); color: var(--ink); border-left: 4px solid var(--stamp); }
+.result.good { background: color-mix(in srgb, var(--good) 14%, var(--paper)); border-left: 4px solid var(--good); }
+.locked { text-align: center; padding: 30px 10px; color: var(--muted); }
+.locked b { display: block; font-family: var(--f-type); font-size: 24px; color: var(--ink); margin-bottom: 6px; font-weight: 400; }
+
+.pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 16px; }
+.pick label { display: flex; gap: 8px; align-items: flex-start; border: 1.5px solid var(--line); border-radius: 6px; padding: 9px 10px; cursor: pointer; font-size: 15px; min-width: 0; }
+.pick label:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--paper)); }
+.pick small { display: block; color: var(--muted); font-size: 12.5px; }
+.chk { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; }
+.chk input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+.card-preview { border: 3px solid var(--ink); border-radius: 10px; padding: 18px 20px; margin-top: 14px; }
+.card-preview h4 { font-family: var(--f-type); font-weight: 400; font-size: 24px; margin: 0 0 8px; }
+.todo { margin: 10px 0; padding-left: 20px; }
+.todo li.done { color: var(--good); }
+.todo li.miss { color: var(--stamp); }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.saved { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+#printView { display: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  nav.index { position: static; display: flex; overflow-x: auto; gap: 4px; padding: 6px; }
+  nav.index .lbl { display: none; }
+  .tab { flex: none; white-space: nowrap; }
+  .where, .pick { grid-template-columns: 1fr; }
+  h2 { padding-right: 0; }
+  .page .stamp { position: static; display: inline-block; margin-bottom: 8px; }
+}
+@media (max-width: 520px) { .two, .ansrow { grid-template-columns: 1fr; } }
+
+@media print {
+  :root { --desk: #fff; --paper: #fff; --ink: #111; --muted: #444; --line: #bbb; color-scheme: light; }
+  html, body { background: #fff !important; }
+  .wrap > :not(#printView) { display: none !important; }
+  #printView { display: block; font-family: var(--f-read); font-size: 12pt; line-height: 1.45; }
+  #printView h1 { font-family: var(--f-type); font-weight: 400; font-size: 24pt; margin: 0 0 4px; }
+  #printView h2 { font-family: var(--f-body); font-size: 14pt; padding: 0; margin: 18px 0 6px; border-bottom: 1px solid #999; }
+  #printView .pq { font-weight: 700; font-family: var(--f-body); font-size: 11pt; margin: 10px 0 2px; }
+  #printView .pa { margin: 0 0 6px; white-space: pre-wrap; }
+  #printView .pcard { border: 2px solid #111; padding: 12px 16px; margin: 10px 0 14px; break-inside: avoid; }
+  #printView .wcited .cite { font-size: 12pt; }
+  #printView .meta { font-family: var(--f-mono); font-size: 10pt; color: #333; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Disorder Dossier</h1>
+      <p class="sub">Psych Final Project · Research case file</p>
+    </div>
+    <div class="prog" aria-live="polite">
+      <div class="row1"><span id="progTxt">0 of 10 sections filed</span><span class="saved" id="savedTxt">Not saved yet</span></div>
+      <div class="bar"><i id="progBar"></i></div>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="index" id="index" aria-label="Case file sections"></nav>
+    <main class="page" id="page" aria-live="polite"></main>
+  </div>
+  <div id="printView"></div>
+</div>
+
+<script>
+/* ===================================================================== CONTENT */
+const DSM_URL = "https://cpcglobal.org/publications/DSM%205%20TR.pdf";
+const PURDUE = "https://owl.purdue.edu/owl/research_and_citation/mla_style/mla_formatting_and_style_guide/mla_general_format.html";
+const MIN_WORDS = 25, AIM_WORDS = 40, MIN_SOURCES = 2;
+
+// PDF page numbers below are the page numbers a PDF viewer shows ("page X of 1377") for the linked copy.
+const DISORDERS = [
+  ["Autism Spectrum Disorder", "Neurodevelopmental Disorders", 154],
+  ["Attention-Deficit/Hyperactivity Disorder (ADHD)", "Neurodevelopmental Disorders", 168],
+  ["Tourette's Disorder", "Neurodevelopmental Disorders (Tic Disorders)", 198],
+  ["Schizophrenia", "Schizophrenia Spectrum and Other Psychotic Disorders", 223],
+  ["Bipolar I Disorder", "Bipolar and Related Disorders", 255],
+  ["Major Depressive Disorder", "Depressive Disorders", 309],
+  ["Persistent Depressive Disorder", "Depressive Disorders", 320],
+  ["Separation Anxiety Disorder", "Anxiety Disorders", 352],
+  ["Specific Phobia", "Anxiety Disorders", 361],
+  ["Social Anxiety Disorder", "Anxiety Disorders", 367],
+  ["Panic Disorder", "Anxiety Disorders", 374],
+  ["Generalized Anxiety Disorder", "Anxiety Disorders", 393],
+  ["Obsessive-Compulsive Disorder (OCD)", "Obsessive-Compulsive and Related Disorders", 410],
+  ["Body Dysmorphic Disorder", "Obsessive-Compulsive and Related Disorders", 418],
+  ["Hoarding Disorder", "Obsessive-Compulsive and Related Disorders", 425],
+  ["Posttraumatic Stress Disorder (PTSD)", "Trauma- and Stressor-Related Disorders", 455],
+  ["Dissociative Identity Disorder", "Dissociative Disorders", 492],
+  ["Illness Anxiety Disorder", "Somatic Symptom and Related Disorders", 525],
+  ["Anorexia Nervosa", "Feeding and Eating Disorders", 556],
+  ["Bulimia Nervosa", "Feeding and Eating Disorders", 564],
+  ["Binge-Eating Disorder", "Feeding and Eating Disorders", 570],
+  ["Insomnia Disorder", "Sleep-Wake Disorders", 590],
+  ["Narcolepsy", "Sleep-Wake Disorders", 604],
+  ["Alcohol Use Disorder", "Substance-Related and Addictive Disorders", 765],
+  ["Gambling Disorder", "Substance-Related and Addictive Disorders", 896],
+  ["Neurocognitive Disorder Due to Alzheimer's Disease", "Neurocognitive Disorders", 928],
+  ["Antisocial Personality Disorder", "Personality Disorders", 998],
+  ["Borderline Personality Disorder", "Personality Disorders", 1003],
+];
+
+const HUNT = [
+  { q: "Who publishes the DSM, and in what year was the DSM-5-TR published?", s: 'Search <code>Copyright</code> (it\'s near the very front).' },
+  { q: "In what year did the very first edition of the DSM appear?", s: 'Search <code>first official manual</code> in the Introduction.' },
+  { q: "The DSM-5-TR is divided into three main sections. What are their names?", s: "Look at the Contents pages at the front of the PDF." },
+  { q: "According to the \"Use of the Manual\" section, what are subtypes and specifiers provided for?", s: 'Search <code>Subtypes and Specifiers</code>.' },
+  { q: "To be diagnosed with major depressive disorder, how many symptoms must be present, over what period of time, and which two symptoms must at least one of them be?", s: 'Search <code>Major Depressive Disorder Diagnostic Criteria</code>.' },
+  { q: "For generalized anxiety disorder, how long must the excessive anxiety and worry last (Criterion A)?", s: 'Search <code>Generalized Anxiety Disorder Diagnostic Criteria</code>.' },
+  { q: "Which chapter is ADHD in? How many symptoms of inattention are required for children, and how many for people age 17 and older?", s: 'Search <code>Attention-Deficit/Hyperactivity Disorder Diagnostic Criteria</code>.' },
+  { q: "For posttraumatic stress disorder (PTSD), how long must the disturbance last (Criterion F), and which chapter is PTSD in?", s: 'Search <code>Duration of the disturbance</code> or browse the Contents for the chapter.' },
+  { q: "What is the Cultural Formulation Interview (CFI), and why would a clinician use it?", s: 'Search <code>Cultural Formulation Interview (CFI) The</code> (it\'s in Section III).' },
+];
+
+const SECTIONS = {
+  hist: {
+    title: "History and Science", eyebrow: "Section 1 of 4",
+    intro: "Where did our understanding of this disorder come from, and what does science say causes it?",
+    qs: [
+      "When and how was this disorder first described or named? How has its name or understanding changed over time (for example, across DSM editions)? Include an MLA in-text citation for the source where you found this.",
+      "What causes or contributes to this disorder? Explain at least one biological factor (genes, brain structures, neurotransmitters) and at least one psychological or environmental factor.",
+      "How common is it? Include prevalence (how many people have it), typical age of onset, and any differences by sex, gender, or culture.",
+      "Describe one research study or scientific finding about this disorder. What did researchers find, and why does it matter?",
+    ],
+    where: [
+      ["DSM-5-TR (your disorder's entry)", DSM_URL, "\"Prevalence,\" \"Development and Course,\" and \"Risk and Prognostic Factors\" headings"],
+      ["Google Scholar", "https://scholar.google.com/", "Research studies and history; look for review articles"],
+      ["National Institute of Mental Health (NIMH)", "https://www.nimh.nih.gov/health/topics", "Statistics and current research"],
+      ["Your school library's databases", null, "Encyclopedia and journal articles you can cite"],
+    ],
+    ex: { kind: "Example: journal article from a database or Google Scholar",
+      mla: 'Kessler, Ronald C., et al. "Lifetime Prevalence and Age-of-Onset Distributions of DSM-IV Disorders in the National Comorbidity Survey Replication." <i>Archives of General Psychiatry</i>, vol. 62, no. 6, 2005, pp. 593-602, https://doi.org/10.1001/archpsyc.62.6.593.',
+      apa: 'Kessler, R. C., Berglund, P., Demler, O., Jin, R., Merikangas, K. R., &amp; Walters, E. E. (2005). Lifetime prevalence and age-of-onset distributions of DSM-IV disorders in the National Comorbidity Survey Replication. <i>Archives of General Psychiatry, 62</i>(6), 593-602. https://doi.org/10.1001/archpsyc.62.6.593',
+      tip: "MLA: with three or more authors, list the first author and add \"et al.\"" },
+  },
+  diag: {
+    title: "Diagnosis", eyebrow: "Section 2 of 4",
+    intro: "How does a professional decide someone has this disorder? Use the DSM-5-TR as one of your main sources here.",
+    qs: [
+      "In your own words, what are the DSM-5-TR diagnostic criteria for this disorder? Include the PDF page number where you found them.",
+      "What are the specific requirements: how many symptoms, how long they must last, and any age requirements?",
+      "Who can diagnose this disorder, and how? Describe the process (interviews, questionnaires or rating scales, ruling out medical causes, and so on). Include at least one direct quote about diagnosing this disorder, with an MLA in-text citation.",
+      "What other conditions can look similar to this disorder (the DSM calls this \"Differential Diagnosis\"), and how do professionals tell them apart?",
+      "Does the disorder have subtypes or specifiers? Describe one, or explain why it has none.",
+    ],
+    where: [
+      ["DSM-5-TR (your disorder's criteria)", DSM_URL, "\"Diagnostic Criteria,\" \"Diagnostic Features,\" and \"Differential Diagnosis\""],
+      ["MedlinePlus (National Library of Medicine)", "https://medlineplus.gov/", "Plain-language explanations of diagnosis and tests"],
+      ["Mayo Clinic", "https://www.mayoclinic.org/diseases-conditions", "\"Diagnosis and treatment\" pages for many disorders"],
+      ["Cleveland Clinic", "https://my.clevelandclinic.org/health", "Symptoms, causes, and diagnosis explained clearly"],
+    ],
+    ex: { kind: "Example: the DSM-5-TR (a book)",
+      mla: '<i>Diagnostic and Statistical Manual of Mental Disorders</i>. 5th ed., text revision, American Psychiatric Association Publishing, 2022.',
+      apa: 'American Psychiatric Association. (2022). <i>Diagnostic and statistical manual of mental disorders</i> (5th ed., text rev.). https://doi.org/10.1176/appi.books.9780890425787',
+      tip: "When you use DSM information in your answers, put the page in parentheses with a shortened title, like this: (<i>Diagnostic</i> 309)." },
+  },
+  impact: {
+    title: "Impact on the Individual", eyebrow: "Section 3 of 4",
+    intro: "What is it actually like to live with this disorder?",
+    qs: [
+      "How does this disorder affect daily life, including school or work?",
+      "How can it affect relationships with family and friends? Include a direct quote from a real person describing how this disorder has affected their relationship with a family member or friend, with an MLA in-text citation.",
+      "How can it affect physical health, and what other conditions often occur with it (the DSM calls this \"Comorbidity\")?",
+      "What stigma or myths surround this disorder, and what is the reality?",
+    ],
+    where: [
+      ["DSM-5-TR (your disorder's entry)", DSM_URL, "\"Functional Consequences of...\" and \"Comorbidity\" headings"],
+      ["National Alliance on Mental Illness (NAMI)", "https://www.nami.org/", "Lived experience, family impact, and stigma"],
+      ["MedlinePlus", "https://medlineplus.gov/", "Health effects and related conditions"],
+      ["NIMH", "https://www.nimh.nih.gov/health/topics", "How the disorder affects people across the lifespan"],
+    ],
+    ex: { kind: "Example: health information web page",
+      mla: '"Depression." <i>MedlinePlus</i>, National Library of Medicine, 30 June 2025, medlineplus.gov/depression.html. Accessed 3 Dec. 2026.',
+      apa: 'National Library of Medicine. (2025, June 30). <i>Depression</i>. MedlinePlus. https://medlineplus.gov/depression.html',
+      tip: "For web pages, include the date the page was published or updated if it shows one, and always add \"Accessed\" plus the date you visited." },
+  },
+  treat: {
+    title: "Best Practices for Treatment", eyebrow: "Section 4 of 4",
+    intro: "What does the research say actually helps?",
+    qs: [
+      "What psychotherapies (talk therapies) are recommended? Name at least one and explain how it works.",
+      "Are medications used? If so, what types, what do they do, and what are common side effects? If not, why not?",
+      "What other supports help (lifestyle changes, support groups, family involvement, school accommodations)?",
+      "What is the outlook with treatment, and where could someone go to get help?",
+    ],
+    where: [
+      ["NIMH", "https://www.nimh.nih.gov/health/topics", "Evidence-based treatments and current research"],
+      ["American Psychiatric Association: Patients and Families", "https://www.psychiatry.org/patients-families", "Treatment overviews written for the public"],
+      ["Mayo Clinic", "https://www.mayoclinic.org/diseases-conditions", "\"Diagnosis and treatment\" pages, including medications"],
+      ["FindTreatment.gov (SAMHSA)", "https://findtreatment.gov/", "How people find treatment in the U.S."],
+    ],
+    ex: { kind: "Example: government web page",
+      mla: '"Depression." <i>National Institute of Mental Health</i>, www.nimh.nih.gov/health/topics/depression. Accessed 3 Dec. 2026.',
+      apa: 'National Institute of Mental Health. (n.d.). <i>Depression</i>. Retrieved December 3, 2026, from https://www.nimh.nih.gov/health/topics/depression',
+      tip: "If a web page has no author, start the citation with the page title in quotation marks." },
+  },
+};
+const SECTION_KEYS = ["hist", "diag", "impact", "treat"];
+const INTEXT = {
+  "hist.0": `<b>In-text citation format.</b> At the end of the sentence, put the source in parentheses <i>before</i> the period: the author's last name and the page number, with no comma.
+    <span class="fmt">Pattern: ...was first described in [year] by [name] (Last Name Page).</span>
+    <span class="fmt">Journal article with three or more authors: (Kessler et al. 594).</span>
+    <span class="fmt">Web page with no author and no page numbers: use a shortened title in quotation marks: ("Depression").</span>
+    The name or title in parentheses must match the first word(s) of that source's entry in your source list.`,
+  "diag.2": `<b>Direct quote format.</b> Copy the words exactly, put them in quotation marks, and add the in-text citation after the closing quotation mark, before the period.
+    <span class="fmt">From the DSM-5-TR: According to the DSM-5-TR, "[exact words from the manual]" (<i>Diagnostic</i> 309).</span>
+    <span class="fmt">From a web page with no author: "[exact words from the page]" ("Panic Disorder").</span>
+    Introduce the quote in your own words, then explain what it means. Use the PDF page number for the DSM.`,
+  "impact.1": `<b>Quoting a real person.</b> Look for personal stories (for example, on NAMI) or articles where people describe their own experiences. Quote their exact words in quotation marks.
+    <span class="fmt">If they wrote it themselves: "[their exact words]" (Last Name).</span>
+    <span class="fmt">If an article quotes them: "[their exact words]" (qtd. in Author's Last Name Page), or with no author: (qtd. in "Shortened Title").</span>
+    Cite the source where you found the quote, and add that source to your list below.`,
+};
+// Loose checks used on the Source check page: an MLA-style parenthetical, and a quotation in quotation marks.
+const hasCitation = (t) => /\([^()]*[A-Za-z][^()]*\)/.test(t || "");
+const hasQuote = (t) => /["\u201C][^"\u201C\u201D]{8,}["\u201D]/.test(t || "");
+const INTEXT_CHECKS = [
+  { key: "hist", i: 0, label: "History and Science #1: in-text citation for how the disorder was described or named", quote: false },
+  { key: "diag", i: 2, label: "Diagnosis #3: direct quote about diagnosis, with an in-text citation", quote: true },
+  { key: "impact", i: 1, label: "Impact #2: direct quote from a real person about a family member or friend, with an in-text citation", quote: true },
+];
+const intextOk = (c) => hasCitation(S.answers[c.key][c.i]) && (!c.quote || hasQuote(S.answers[c.key][c.i]));
+
+const STEPS = [
+  { id: "open", label: "Case file opener" },
+  { id: "dsm", label: "Meet the DSM" },
+  { id: "cite", label: "Cite the DSM" },
+  { id: "choose", label: "Choose your disorder", gated: true },
+  { id: "hist", label: "1. History and science", gated: true },
+  { id: "diag", label: "2. Diagnosis", gated: true },
+  { id: "impact", label: "3. Impact", gated: true },
+  { id: "treat", label: "4. Treatment", gated: true },
+  { id: "check", label: "Source check", gated: true },
+  { id: "card", label: "Awareness card", gated: true },
+  { id: "finish", label: "Review and print", gated: true },
+];
+const CHECKS = [
+  "I used multiple sources in every research section (at least 2 each).",
+  "I used the DSM-5-TR as a source, with page numbers.",
+  "At least one of my sources is from a .gov, .edu, or .org site, or is a peer-reviewed article.",
+  "My sources are recent (from about the last 10 years), except for history sources.",
+  "I did not cite Wikipedia or an AI chatbot as a source. (They can help you find leads, but cite the original sources they point to.)",
+  "Every source is written in MLA format and matches the examples.",
+];
+
+/* ===================================================================== STATE */
+const KEY = "psych-disorder-dossier-v1";
+const blank = () => ({
+  step: "open", name: "", period: "",
+  hunt: HUNT.map(() => ({ a: "", p: "" })),
+  cite: { text: "", ok: false },
+  disorder: { pick: "", other: "", approved: false, why: "" },
+  answers: Object.fromEntries(SECTION_KEYS.map((k) => [k, SECTIONS[k].qs.map(() => "")])),
+  sources: Object.fromEntries(SECTION_KEYS.map((k) => [k, ["", ""]])),
+  check: { boxes: CHECKS.map(() => false), intext: INTEXT_CHECKS.map(() => false), best1: "", best2: "" },
+  card: { title: "", facts: ["", "", ""], help: "" },
+});
+let S = load();
+function merge(d) { const o = Object.assign(blank(), d); o.check = Object.assign(blank().check, d.check || {}); return o; }
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) return merge(JSON.parse(raw)); } catch (e) {}
+  return blank();
+}
+let saveTimer = 0;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); $("savedTxt").textContent = "Saved " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+    catch (e) { $("savedTxt").textContent = "Couldn't save in this browser"; }
+  }, 300);
+}
+
+/* ===================================================================== HELPERS */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const words = (s) => (String(s || "").trim().match(/\S+/g) || []).length;
+function getPath(path) { return path.split(".").reduce((o, k) => (o == null ? o : o[k]), S); }
+function setPath(path, val) {
+  const ks = path.split("."); let o = S;
+  for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]];
+  o[ks[ks.length - 1]] = val;
+}
+const validSources = (k) => S.sources[k].filter((s) => s.trim().length >= 20 && /\./.test(s)).length;
+const disorderName = () => S.disorder.pick === "other" ? (S.disorder.other.trim() || "your disorder") : (S.disorder.pick || "your disorder");
+const disorderInfo = () => DISORDERS.find((d) => d[0] === S.disorder.pick);
+
+/* ===================================================================== COMPLETION */
+function done(id) {
+  switch (id) {
+    case "open": return !!(S.name.trim() && S.period.trim());
+    case "dsm": return S.hunt.every((h) => h.a.trim() && /^\d+$/.test(String(h.p).trim()));
+    case "cite": return S.cite.ok;
+    case "choose": return !!(S.disorder.pick && S.disorder.why.trim() && (S.disorder.pick !== "other" || (S.disorder.other.trim() && S.disorder.approved)));
+    case "check": return S.check.boxes.every(Boolean) && INTEXT_CHECKS.every((c, n) => intextOk(c) && S.check.intext[n]) && S.check.best1.trim() && S.check.best2.trim();
+    case "card": return !!(S.card.title.trim() && S.card.facts.every((f) => f.trim()) && S.card.help.trim());
+    case "finish": return false;
+    default: return S.answers[id].every((a) => words(a) >= MIN_WORDS) && validSources(id) >= MIN_SOURCES;
+  }
+}
+const COUNTED = STEPS.filter((s) => s.id !== "finish").map((s) => s.id);
+function locked(step) { return step.gated && !S.cite.ok; }
+
+/* ===================================================================== CITATION CHECKER */
+// Accepts the MLA 9 form that starts with the title (organization is both author and publisher),
+// and the common form that starts with "American Psychiatric Association." as author.
+function checkCitation(raw) {
+  let s = String(raw || "").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
+  if (!s) return "Type your citation in the box first.";
+  if (/^American Psychiatric Association\s*:/i.test(s)) return "That looks like the citation printed on the copyright page. It uses the APA's own house style, not MLA. Use the MLA pattern instead.";
+  if (/washington/i.test(s)) return "MLA 9 leaves out the city where a book was published. Remove \"Washington, DC.\"";
+  if (/http|www\.|\.pdf|cpcglobal/i.test(s)) return "For this practice, cite the DSM-5-TR as a book. Leave out the web link.";
+  s = s.replace(/^American Psychiatric Association\.\s*/i, "");
+  const T = "Diagnostic and Statistical Manual of Mental Disorders";
+  if (!s.toLowerCase().startsWith(T.toLowerCase())) return "Start with the title of the book: Diagnostic and Statistical Manual of Mental Disorders. (If you include the organization as the author first, follow it with a period.)";
+  if (!s.startsWith(T)) return "Check the capitalization of the title. MLA capitalizes the major words: Diagnostic and Statistical Manual of Mental Disorders.";
+  s = s.slice(T.length);
+  if (/^\s*[:,-]?\s*DSM-?5/i.test(s)) return "Leave \"DSM-5-TR\" out of the title. The edition goes in its own part of the citation.";
+  if (!/^\.\s/.test(s)) return "Put a period right after the title.";
+  s = s.replace(/^\.\s/, "");
+  if (/^fifth/i.test(s)) return "MLA writes editions as a number with an abbreviation: 5th ed.";
+  if (!/^5th ed\.,\s/i.test(s)) {
+    if (/^5th ed(ition)?\b/i.test(s)) return "Abbreviate edition as \"ed.\" and follow it with a comma: 5th ed.,";
+    return "After the title, give the edition: 5th ed.,";
+  }
+  s = s.replace(/^5th ed\.,\s/i, "");
+  if (!/^text (revision|rev\.),\s/i.test(s)) return "This is the text revision of the 5th edition. After \"5th ed.,\" add: text revision,";
+  s = s.replace(/^text (revision|rev\.),\s/i, "");
+  if (!/^American Psychiatric (Association Publishing|Association|Publishing),\s/i.test(s)) return "Next comes the publisher, followed by a comma. Check the copyright page: American Psychiatric Association Publishing,";
+  s = s.replace(/^American Psychiatric (Association Publishing|Association|Publishing),\s/i, "");
+  if (/^2013/.test(s)) return "2013 is the year the DSM-5 came out. The DSM-5-TR was published in a different year. Check the copyright page.";
+  if (!/^2022/.test(s)) return "End with the year the DSM-5-TR was published (check the copyright page).";
+  s = s.slice(4);
+  if (s !== ".") return s === "" ? "End the citation with a period." : "Remove the extra text after the year. The citation should end with the year and a period.";
+  return null;
+}
+
+/* ===================================================================== RENDER */
+function render() {
+  renderIndex(); renderProgress();
+  const step = STEPS.find((s) => s.id === S.step) || STEPS[0];
+  const pg = $("page");
+  if (locked(step)) {
+    pg.innerHTML = `<div class="locked"><b>This part of the file is locked</b>Finish <a href="#" data-go="cite">Cite the DSM</a> first. Once your DSM citation is correct, the rest of the project unlocks.</div>`;
+  } else {
+    pg.innerHTML = (done(step.id) ? `<span class="stamp">FILED</span>` : "") + VIEWS[step.id]() + navRow(step.id);
+  }
+  bind(pg);
+}
+function renderIndex() {
+  $("index").innerHTML = `<span class="lbl">Case file index</span>` + STEPS.map((s) => {
+    const lk = locked(s), d = done(s.id);
+    return `<button class="tab${S.step === s.id ? " on" : ""}" data-go="${s.id}" aria-disabled="${lk}" ${S.step === s.id ? 'aria-current="page"' : ""}>
+      <span>${esc(s.label)}</span><span class="st ${d ? "done" : lk ? "lock" : ""}">${d ? "FILED" : lk ? "LOCKED" : ""}</span></button>`;
+  }).join("");
+}
+function renderProgress() {
+  const n = COUNTED.filter(done).length;
+  $("progTxt").textContent = `${n} of ${COUNTED.length} sections filed`;
+  $("progBar").style.width = (n / COUNTED.length) * 100 + "%";
+}
+function navRow(id) {
+  const i = STEPS.findIndex((s) => s.id === id);
+  const prev = STEPS[i - 1], next = STEPS[i + 1];
+  const nextLocked = next && locked(next);
+  return `<div class="nav-row">${prev ? `<button class="btn ghost" data-go="${prev.id}">Back: ${esc(prev.label)}</button>` : "<span></span>"}
+    ${next ? `<button class="btn" data-go="${next.id}" ${nextLocked ? "disabled" : ""}>${nextLocked ? "Locked until your citation is correct" : "Next: " + esc(next.label)}</button>` : ""}</div>`;
+}
+const field = (path, label, hint, opts = {}) => {
+  const v = getPath(path) ?? "";
+  const wc = opts.wc ? `<span class="wc${words(v) >= MIN_WORDS ? " ok" : ""}" data-wc="${path}">${words(v)} words (aim for ${AIM_WORDS}+)</span>` : "";
+  const control = opts.area ? `<textarea data-k="${path}" ${opts.ph ? `placeholder="${esc(opts.ph)}"` : ""}>${esc(v)}</textarea>`
+    : `<input type="text" data-k="${path}" value="${esc(v)}" ${opts.ph ? `placeholder="${esc(opts.ph)}"` : ""}>`;
+  return `<label class="f">${label}${hint ? `<span class="hint">${hint}</span>` : ""}${control}${wc}</label>`;
+};
+
+const VIEWS = {
+  open: () => `<div class="eyebrow">Case file opener</div>
+    <h2>Open your case file</h2>
+    <div class="read"><p>For this final project, you are a clinical researcher. You'll choose one psychological disorder and build a case file on it: where our understanding of it came from, how it's diagnosed, how it affects people's lives, and what treatments work best. Every claim you make needs a source.</p></div>
+    <div class="two">${field("name", "Your name")}${field("period", "Period")}</div>
+    <div class="note care"><p><b>Taking care of yourself.</b> Some of these topics are heavy, and researching them can bring up difficult feelings, especially if they connect to your own life or someone you love. That's normal. If anything in this project is hard for you, talk to a trusted adult or reach out to <b>Outreach Concern</b>. If you or someone you know is in crisis, call or text <b>988</b>, the Suicide &amp; Crisis Lifeline, any time (<a href="https://988lifeline.org/" target="_blank" rel="noopener">988lifeline.org</a>).</p></div>
+    <div class="note"><p><b>How saving works.</b> Your work saves automatically in <i>this browser on this device</i>. If you switch computers, use <b>Save a backup file</b> below and load it on the other device.</p>
+      <div class="tools"><button class="btn small ghost" id="backupBtn">Save a backup file</button><label class="btn small ghost" style="cursor:pointer">Load a backup file<input type="file" id="restoreFile" accept=".json,application/json" hidden></label></div></div>
+    <h3>What you'll do</h3>
+    <ol><li><b>Meet the DSM:</b> learn the manual psychologists use, then complete a DSM scavenger hunt.</li>
+      <li><b>Cite the DSM</b> in MLA format. The rest of the project unlocks when it's correct.</li>
+      <li><b>Choose your disorder.</b></li>
+      <li><b>Research four sections:</b> history and science, diagnosis, impact on the individual, and treatment, each with <b>multiple sources</b>.</li>
+      <li><b>Check your sources,</b> make a <b>public awareness card,</b> and print your case file as a PDF for Canvas.</li></ol>`,
+
+  dsm: () => `<div class="eyebrow">Meet the DSM</div>
+    <h2>The manual behind every diagnosis</h2>
+    <div class="read">
+      <p>The <b>Diagnostic and Statistical Manual of Mental Disorders</b>, or <b>DSM</b>, is published by the <b>American Psychiatric Association</b>. It is the standard reference that psychiatrists, psychologists, counselors, and other clinicians in the United States use to diagnose mental disorders. For each disorder, the DSM lists <b>diagnostic criteria</b>: the specific symptoms that must be present, how many, for how long, and what must be ruled out.</p>
+      <p>The DSM has changed a lot over time. The first edition appeared in 1952, followed by the DSM-II (1968), the DSM-III (1980), which introduced detailed lists of criteria, the DSM-IV (1994), and the DSM-5 (2013). The edition you'll use, the <b>DSM-5-TR</b> ("text revision"), came out in 2022. Each edition reflects what researchers learned since the last one, which is why some disorders have been renamed, combined, added, or removed.</p>
+      <p>A few terms you'll see: a <b>code</b> (like F41.1) is the official label used in medical records and for insurance; a <b>specifier</b> adds detail to a diagnosis, such as its severity; and <b>differential diagnosis</b> explains how to tell a disorder apart from others that look similar.</p>
+      <p>Just as important is what the DSM is <i>not</i>. It isn't a treatment guide; it describes disorders but doesn't say how to treat them. And it isn't meant for diagnosing yourself or your friends. Making a diagnosis takes a trained professional who considers the whole person, including their culture and circumstances.</p>
+    </div>
+    <h3>How to use the DSM-5-TR PDF</h3>
+    <ul><li>Open the DSM-5-TR: <a href="${DSM_URL}" target="_blank" rel="noopener">DSM-5-TR (PDF)</a>. It's a big file (about 1,400 pages), so give it a moment to load.</li>
+      <li>Press <b>Ctrl + F</b> (or Cmd + F on a Mac) to search for words. Search for the exact phrases in each hint below.</li>
+      <li>When a question asks for a page number, use the number your PDF viewer shows (for example, "page 309 of 1377"), not the small number printed on the page.</li>
+      <li>Each disorder's entry in Section II follows the same pattern: <i>Diagnostic Criteria, Diagnostic Features, Associated Features, Prevalence, Development and Course, Risk and Prognostic Factors, Culture-Related Diagnostic Issues, Functional Consequences, Differential Diagnosis,</i> and <i>Comorbidity.</i> You'll use these headings in your research.</li></ul>
+    <h3>DSM scavenger hunt</h3>
+    <p>Answer each question in your own words and record the PDF page number where you found it.</p>
+    ${HUNT.map((h, i) => `<div class="q"><p class="qt">${i + 1}. ${esc(h.q)}</p><p class="search">Hint: ${h.s}</p>
+      <div class="ansrow"><label>Answer<textarea data-k="hunt.${i}.a" style="min-height:70px">${esc(S.hunt[i].a)}</textarea></label>
+      <label>PDF page<input type="number" min="1" max="1377" data-k="hunt.${i}.p" value="${esc(S.hunt[i].p)}"></label></div></div>`).join("")}`,
+
+  cite: () => `<div class="eyebrow">Cite the DSM</div>
+    <h2>Practice: cite the DSM-5-TR in MLA</h2>
+    <div class="read"><p>Every source you use needs a <b>citation</b>, so readers can find it themselves. This project uses <b>MLA format</b> (9th edition). Before you research, practice by citing the DSM-5-TR. You'll use this citation in your project. <b>The rest of your case file unlocks when your citation is correct.</b></p></div>
+    <h3>The MLA pattern for a book</h3>
+    <div class="ex"><p class="kind">Pattern</p><p class="cite">Author. <i>Title of Book</i>. Edition, Publisher, Year.</p></div>
+    <ul><li><b>Find the facts on the copyright page</b> of the DSM-5-TR PDF (page 7): the title, the edition, the publisher, and the year.</li>
+      <li><b>An organization as author:</b> the American Psychiatric Association both wrote <i>and</i> published the DSM. In MLA 9, when the author and publisher are the same organization, you skip the author and <b>start with the title</b>.</li>
+      <li><b>Edition:</b> MLA writes it as a number and abbreviation, like "5th ed.", and adds "text revision" for this version.</li>
+      <li><b>MLA 9 leaves out</b> the city of publication.</li>
+      <li>The copyright page shows its own "correct citation." That's the American Psychiatric Association's house style, <i>not MLA</i>. Don't copy it.</li>
+      <li>Italics: the title should be in italics. You can't add italics in this box, but use them when you write citations by hand or in a document.</li></ul>
+    <p>For more help, see Purdue OWL's <a href="${PURDUE}" target="_blank" rel="noopener">MLA Formatting and Style Guide</a>, the best place to check any MLA question.</p>
+    <div class="checker">
+      <label class="f">Your MLA citation for the DSM-5-TR<textarea id="citeBox" data-k="cite.text" placeholder="Type your citation here">${esc(S.cite.text)}</textarea></label>
+      <button class="btn" id="checkCite">Check my citation</button>
+      <div id="citeResult">${S.cite.ok ? `<div class="result good">Correct! Your citation is filed, and the rest of your case file is unlocked.</div>` : ""}</div>
+    </div>
+    <div class="note college"><p><b>Heads up for college: APA style.</b> In college, especially in psychology classes, you'll probably use <b>APA style</b> (from the American <i>Psychological</i> Association) instead of MLA. Here's the same book in APA style, just so you recognize it:</p>
+      <p class="cite">American Psychiatric Association. (2022). <i>Diagnostic and statistical manual of mental disorders</i> (5th ed., text rev.). https://doi.org/10.1176/appi.books.9780890425787</p>
+      <p>Notice the differences: APA puts the <b>year right after the author</b>, capitalizes only the <b>first word</b> of the title (sentence case), puts the edition in parentheses, and often ends with a <b>DOI</b> link. For this project, use MLA.</p></div>`,
+
+  choose: () => {
+    const info = disorderInfo();
+    return `<div class="eyebrow">Choose your disorder</div>
+    <h2>Choose the disorder for your case file</h2>
+    <p>Pick one disorder from the list. The page number shows where its diagnostic criteria begin in the DSM-5-TR PDF. Want to research something not on the list? Choose <b>Other</b>, and get your teacher's approval before you start.</p>
+    <div class="pick" role="radiogroup" aria-label="Disorders">
+      ${DISORDERS.map(([n, ch, pg]) => `<label><input type="radio" name="dis" value="${esc(n)}" ${S.disorder.pick === n ? "checked" : ""}><span>${esc(n)}<small>${esc(ch)} · criteria start on PDF page ${pg}</small></span></label>`).join("")}
+      <label><input type="radio" name="dis" value="other" ${S.disorder.pick === "other" ? "checked" : ""}><span>Other (requires teacher approval)<small>Must be a disorder in the DSM-5-TR</small></span></label>
+    </div>
+    ${S.disorder.pick === "other" ? `<div class="note warn">${field("disorder.other", "Which disorder?", "Use its exact DSM-5-TR name.")}
+      <label class="chk"><input type="checkbox" data-k="disorder.approved" ${S.disorder.approved ? "checked" : ""}><span>My teacher has approved this disorder for my project.</span></label></div>` : ""}
+    ${info ? `<div class="note"><p><b>${esc(info[0])}</b> is in the <b>${esc(info[1])}</b> chapter. Its diagnostic criteria start on <b>PDF page ${info[2]}</b>: <a href="${DSM_URL}#page=${info[2]}" target="_blank" rel="noopener">open the DSM-5-TR to that page</a>.</p></div>` : ""}
+    ${field("disorder.why", "Why did you choose this disorder?", "One or two sentences.", { area: true })}`;
+  },
+
+  hist: () => sectionView("hist"), diag: () => sectionView("diag"), impact: () => sectionView("impact"), treat: () => sectionView("treat"),
+
+  check: () => `<div class="eyebrow">Source check</div>
+    <h2>Is your evidence trustworthy?</h2>
+    <p>Good researchers check their sources before they trust them. Ask: <b>Who</b> created it, and are they an expert? <b>When</b> was it published or updated? <b>Why</b> was it created: to inform, or to sell or persuade? Can you <b>confirm</b> it in another source?</p>
+    <h3>Checklist</h3>
+    ${CHECKS.map((c, i) => `<label class="chk"><input type="checkbox" data-k="check.boxes.${i}" ${S.check.boxes[i] ? "checked" : ""}><span>${esc(c)}</span></label>`).join("")}
+    <h3>In-text citation check</h3>
+    <p>These three answers must include in-text citations. The page looks for a citation in parentheses and, where required, a quote in quotation marks. Fix any answer marked <b>Missing</b>, then check the box to confirm it follows MLA format.</p>
+    ${INTEXT_CHECKS.map((c, n) => { const ok = intextOk(c); return `<div class="itc ${ok ? "ok" : "miss"}"><div class="itc-head"><span class="itc-st">${ok ? "Found" : "Missing"}</span><span>${esc(c.label)}</span></div>
+      <p class="itc-ans">${esc(S.answers[c.key][c.i] || "(no answer yet)")}</p>
+      <div class="tools"><button class="btn small ghost" data-go="${c.key}">Go to this answer</button></div>
+      <label class="chk"><input type="checkbox" data-k="check.intext.${n}" ${S.check.intext[n] ? "checked" : ""} ${ok ? "" : "disabled"}><span>My ${c.quote ? "quote and " : ""}in-text citation follow MLA format, and the source is in my source list.</span></label></div>`; }).join("")}
+    <h3>Your two strongest sources</h3>
+    ${field("check.best1", "Strongest source #1: what is it, and why is it trustworthy?", "Explain who created it and why you trust it.", { area: true })}
+    ${field("check.best2", "Strongest source #2: what is it, and why is it trustworthy?", "", { area: true })}`,
+
+  card: () => `<div class="eyebrow">Awareness card</div>
+    <h2>Make a public awareness card</h2>
+    <p>Sum up your research for the public on one card. This card prints at the top of your case file.</p>
+    ${field("card.title", "Card title", "For example: \"Understanding Panic Disorder: More Than Just Nerves\"")}
+    ${[0, 1, 2].map((i) => field(`card.facts.${i}`, `Key fact #${i + 1}`, i === 0 ? "One clear, accurate fact people should know. Keep each fact to one or two sentences." : "", { area: true })).join("")}
+    ${field("card.help", "Where to get help", "Include at least one real resource. You can mention Outreach Concern at school, 988, or an organization from your research.", { area: true, ph: "Talk to a trusted adult or Outreach Concern. Call or text 988..." })}
+    <div class="card-preview" aria-label="Card preview"><h4>${esc(S.card.title || "Your card title")}</h4>
+      <ol>${S.card.facts.map((f) => `<li>${esc(f || "...")}</li>`).join("")}</ol><p><b>Where to get help:</b> ${esc(S.card.help || "...")}</p></div>`,
+
+  finish: () => {
+    const missing = COUNTED.filter((id) => !done(id));
+    return `<div class="eyebrow">Review and print</div>
+    <h2>File your case</h2>
+    <p>Check your progress, then print your case file as a PDF and upload it to Canvas.</p>
+    <ul class="todo">${COUNTED.map((id) => `<li class="${done(id) ? "done" : "miss"}">${done(id) ? "Filed" : "Not finished"}: ${esc(STEPS.find((s) => s.id === id).label)}${!done(id) && SECTION_KEYS.includes(id) ? ` (each answer needs at least ${MIN_WORDS} words, and you need ${MIN_SOURCES}+ sources)` : ""}</li>`).join("")}</ul>
+    <h3>Works Cited preview</h3>
+    <p>Your Works Cited page is built automatically from all of your sources, in alphabetical order.</p>
+    <div class="ex">${worksCited().map((c) => `<p class="cite">${esc(c)}</p>`).join("") || "<p>No sources yet.</p>"}</div>
+    <div class="note"><p><b>To submit:</b> click <b>Print / Save as PDF</b>, choose <b>Save as PDF</b> as the destination, and upload the file to the Canvas assignment. The file name fills in with your name automatically.</p></div>
+    ${missing.length ? `<div class="note warn"><p>${missing.length} section${missing.length === 1 ? " isn't" : "s aren't"} finished yet. You can still print a draft, but finish everything before you submit.</p></div>` : ""}
+    <div class="tools"><button class="btn" id="printBtn">Print / Save as PDF</button><button class="btn ghost" id="backupBtn">Save a backup file</button></div>`;
+  },
+};
+
+function sectionView(k) {
+  const sec = SECTIONS[k], n = validSources(k), info = disorderInfo();
+  return `<div class="eyebrow">${sec.eyebrow} · ${esc(disorderName())}</div>
+    <h2>${sec.title}</h2>
+    <p>${esc(sec.intro)}</p>
+    <div class="note warn"><p><b>Use multiple sources.</b> Researchers never rely on just one source. List <b>at least ${MIN_SOURCES} sources</b> for this section (strong projects use 3 or more), and cite each one in MLA format at the bottom of this page.</p></div>
+    <h3>Where to look</h3>
+    <ul class="where">${sec.where.map(([nm, url, best]) => `<li><b>${url ? `<a href="${url === DSM_URL && info ? DSM_URL + "#page=" + info[2] : url}" target="_blank" rel="noopener">${esc(nm)}</a>` : esc(nm)}</b>${esc(best)}</li>`).join("")}</ul>
+    ${sec.qs.map((q, i) => `<div class="q"><p class="qt">${i + 1}. ${esc(q)}</p>${INTEXT[k + "." + i] ? `<div class="ex intext">${INTEXT[k + "." + i]}</div>` : ""}${field(`answers.${k}.${i}`, "", "", { area: true, wc: true })}</div>`).join("")}
+    <div class="sources">
+      <h3><span>Sources for ${esc(sec.title)}</span><span class="count${n >= MIN_SOURCES ? " ok" : ""}" data-count="${k}">${n} source${n === 1 ? "" : "s"} listed ${n >= MIN_SOURCES ? "&#10003;" : `(need ${MIN_SOURCES}+)`}</span></h3>
+      <p>Write each source as a full MLA citation. Use the example below as your model, and check <a href="${PURDUE}" target="_blank" rel="noopener">Purdue OWL</a> for other kinds of sources.</p>
+      <div class="ex"><p class="kind">${esc(sec.ex.kind)} (MLA)</p><p class="cite">${sec.ex.mla}</p><p style="font-size:14px;color:var(--muted);margin:6px 0 0">${sec.ex.tip}</p>
+        <details class="apa"><summary>The same source in APA style (for college)</summary><p class="cite">${sec.ex.apa}</p></details></div>
+      ${S.sources[k].map((s, i) => `<div class="src"><textarea data-k="sources.${k}.${i}" aria-label="Source ${i + 1}" placeholder="Source ${i + 1} in MLA format">${esc(s)}</textarea>
+        ${S.sources[k].length > MIN_SOURCES ? `<button class="btn small ghost" data-rm="${k}.${i}" aria-label="Remove source ${i + 1}">Remove</button>` : "<span></span>"}</div>`).join("")}
+      <button class="btn small ghost" data-add="${k}">+ Add another source</button>
+    </div>`;
+}
+
+/* ===================================================================== EVENTS */
+function bind(root) {
+  root.querySelectorAll("[data-k]").forEach((el) => {
+    const ev = el.type === "checkbox" ? "change" : "input";
+    el.addEventListener(ev, () => {
+      const path = el.dataset.k;
+      setPath(path, el.type === "checkbox" ? el.checked : el.value);
+      if (path === "cite.text" && S.cite.ok) { S.cite.ok = false; const r = $("citeResult"); if (r) r.innerHTML = ""; }
+      const wc = root.querySelector(`[data-wc="${CSS.escape(path)}"]`);
+      if (wc) { const n = words(el.value); wc.textContent = `${n} words (aim for ${AIM_WORDS}+)`; wc.classList.toggle("ok", n >= MIN_WORDS); }
+      if (path.startsWith("sources.")) updateCount(path.split(".")[1]);
+      if (path === "disorder.approved") render();
+      if (path.startsWith("card.")) refreshCardPreview();
+      save(); renderIndex(); renderProgress(); refreshStamp();
+    });
+  });
+  root.querySelectorAll('input[name="dis"]').forEach((r) => r.addEventListener("change", () => {
+    S.disorder.pick = r.value; if (r.value !== "other") S.disorder.approved = false; save(); render();
+  }));
+  root.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => { S.sources[b.dataset.add].push(""); save(); render(); focusLastSource(b.dataset.add); });
+  root.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { const [k, i] = b.dataset.rm.split("."); S.sources[k].splice(+i, 1); save(); render(); });
+  const cb = $("checkCite");
+  if (cb) cb.onclick = () => {
+    const err = checkCitation(S.cite.text);
+    S.cite.ok = !err; save();
+    if (err) { $("citeResult").innerHTML = `<div class="result bad">Not quite. ${esc(err)}</div>`; renderIndex(); renderProgress(); }
+    else {
+      // put the verified DSM citation into the Diagnosis sources if it isn't there yet
+      if (!S.sources.diag.some((s) => /Diagnostic and Statistical Manual/i.test(s))) {
+        const blankIdx = S.sources.diag.findIndex((s) => !s.trim());
+        if (blankIdx >= 0) S.sources.diag[blankIdx] = S.cite.text.trim(); else S.sources.diag.unshift(S.cite.text.trim());
+        save();
+      }
+      render(); $("citeResult").innerHTML = `<div class="result good">Correct! Your citation is filed, and the rest of your case file is unlocked. It has also been added to your Diagnosis sources.</div>`;
+    }
+  };
+  const bk = $("backupBtn"); if (bk) bk.onclick = backup;
+  const rf = $("restoreFile"); if (rf) rf.onchange = restore;
+  const pb = $("printBtn"); if (pb) pb.onclick = doPrint;
+}
+document.addEventListener("click", (e) => {
+  const g = e.target.closest("[data-go]");
+  if (!g) return;
+  e.preventDefault();
+  const step = STEPS.find((s) => s.id === g.dataset.go);
+  if (!step || (locked(step) && g.classList.contains("tab"))) return;
+  S.step = step.id; save(); render();
+  window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  $("page").focus?.();
+});
+function updateCount(k) {
+  const el = document.querySelector(`[data-count="${k}"]`); if (!el) return;
+  const n = validSources(k);
+  el.innerHTML = `${n} source${n === 1 ? "" : "s"} listed ${n >= MIN_SOURCES ? "&#10003;" : `(need ${MIN_SOURCES}+)`}`;
+  el.classList.toggle("ok", n >= MIN_SOURCES);
+}
+function refreshStamp() {
+  const pg = $("page"), has = pg.querySelector(".stamp"), d = done(S.step);
+  if (d && !has) pg.insertAdjacentHTML("afterbegin", `<span class="stamp">FILED</span>`);
+  if (!d && has) has.remove();
+}
+function refreshCardPreview() {
+  const p = document.querySelector(".card-preview"); if (!p) return;
+  p.innerHTML = `<h4>${esc(S.card.title || "Your card title")}</h4><ol>${S.card.facts.map((f) => `<li>${esc(f || "...")}</li>`).join("")}</ol><p><b>Where to get help:</b> ${esc(S.card.help || "...")}</p>`;
+}
+function focusLastSource(k) { const all = document.querySelectorAll(`[data-k^="sources.${k}."]`); if (all.length) all[all.length - 1].focus(); }
+
+/* ===================================================================== BACKUP */
+function backup() {
+  const blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${(S.name || "student").replace(/[^\w -]+/g, "").trim() || "student"} - Disorder Dossier backup.json`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function restore(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try { S = merge(JSON.parse(r.result)); save(); render(); alertMsg("Backup loaded."); } catch (err) { alertMsg("That file couldn't be loaded. Choose a Disorder Dossier backup (.json) file."); } };
+  r.readAsText(f);
+}
+function alertMsg(t) { $("savedTxt").textContent = t; }
+
+/* ===================================================================== WORKS CITED + PRINT */
+function worksCited() {
+  const all = SECTION_KEYS.flatMap((k) => S.sources[k]).map((s) => s.replace(/\s+/g, " ").trim()).filter((s) => s.length >= 20);
+  const seen = new Set(), out = [];
+  for (const c of all) { const key = c.toLowerCase().replace(/[^a-z0-9]/g, ""); if (!seen.has(key)) { seen.add(key); out.push(c); } }
+  return out.sort((a, b) => a.replace(/^["'“]/, "").localeCompare(b.replace(/^["'“]/, ""), undefined, { sensitivity: "base" }));
+}
+function doPrint() {
+  if (!S.name.trim()) { S.step = "open"; render(); alertMsg("Type your name before printing."); const n = document.querySelector('[data-k="name"]'); if (n) n.focus(); return; }
+  const info = disorderInfo();
+  const qa = (q, a) => `<p class="pq">${esc(q)}</p><p class="pa">${esc(a || "(no answer)")}</p>`;
+  $("printView").innerHTML = `<h1>Disorder Dossier: ${esc(disorderName())}</h1>
+    <p class="meta">${esc(S.name)} · Period ${esc(S.period)} · Printed ${esc(new Date().toLocaleDateString())}${info ? ` · DSM-5-TR chapter: ${esc(info[1])}` : ""}</p>
+    <div class="pcard"><h2 style="margin-top:0;border:0">${esc(S.card.title || "Public Awareness Card")}</h2><ol>${S.card.facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ol><p><b>Where to get help:</b> ${esc(S.card.help)}</p></div>
+    <h2>Why I chose this disorder</h2><p class="pa">${esc(S.disorder.why)}</p>${S.disorder.pick === "other" ? `<p class="meta">Teacher approval confirmed by student: ${S.disorder.approved ? "yes" : "no"}</p>` : ""}
+    <h2>DSM scavenger hunt</h2>${HUNT.map((h, i) => qa(`${i + 1}. ${h.q}`, S.hunt[i].a + (S.hunt[i].p ? `  (PDF page ${S.hunt[i].p})` : ""))).join("")}
+    <h2>DSM-5-TR citation (MLA)</h2><p class="pa">${esc(S.cite.text)}${S.cite.ok ? "" : "  (not yet verified)"}</p>
+    ${SECTION_KEYS.map((k) => `<h2>${SECTIONS[k].title}</h2>${SECTIONS[k].qs.map((q, i) => qa(`${i + 1}. ${q}`, S.answers[k][i])).join("")}
+      <p class="pq">Sources for this section</p>${S.sources[k].filter((s) => s.trim()).map((s) => `<p class="cite">${esc(s)}</p>`).join("")}`).join("")}
+    <h2>Source check</h2>${CHECKS.map((c, i) => `<p class="pa">[${S.check.boxes[i] ? "x" : " "}] ${esc(c)}</p>`).join("")}
+    ${INTEXT_CHECKS.map((c, n) => `<p class="pa">[${intextOk(c) && S.check.intext[n] ? "x" : " "}] ${esc(c.label)}</p>`).join("")}
+    ${qa("Strongest source #1", S.check.best1)}${qa("Strongest source #2", S.check.best2)}
+    <h2>Works Cited</h2><div class="wcited">${worksCited().map((c) => `<p class="cite">${esc(c)}</p>`).join("")}</div>`;
+  // Chrome uses the page title as the default PDF file name, so set it just for the print.
+  const clean = (s) => String(s || "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
+  const p = clean(S.period), d = new Date();
+  const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const old = document.title;
+  document.title = [clean(S.name), p && (/^\d+$/.test(p) ? "Period " + p : p), "Disorder Dossier", date].filter(Boolean).join(" - ");
+  addEventListener("afterprint", () => { document.title = old; }, { once: true });
+  window.print();
+}
+
+$("page").tabIndex = -1;
+render();
+</script>
+</body>
+</html>
