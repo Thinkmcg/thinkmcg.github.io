@@ -145,7 +145,11 @@ details.apa { margin-top: 6px; } details.apa summary { cursor: pointer; font-siz
   :root { --desk: #fff; --paper: #fff; --ink: #111; --muted: #444; --line: #bbb; color-scheme: light; }
   html, body { background: #fff !important; }
   .wrap > :not(#printView) { display: none !important; }
-  #printView { display: block; font-family: var(--f-read); font-size: 12pt; line-height: 1.45; }
+  @page { margin: 0.6in; }
+  .wrap { max-width: none; padding: 0; margin: 0; }
+  #printView { display: block; font-family: var(--f-read); font-size: 12pt; line-height: 1.45; overflow-wrap: anywhere; word-break: normal; }
+  #printView p, #printView li { max-width: none; }
+  #printView .pa { orphans: 2; widows: 2; }
   #printView h1 { font-family: var(--f-type); font-weight: 400; font-size: 24pt; margin: 0 0 4px; }
   #printView h2 { font-family: var(--f-body); font-size: 14pt; padding: 0; margin: 18px 0 6px; border-bottom: 1px solid #999; }
   #printView .pq { font-weight: 700; font-family: var(--f-body); font-size: 11pt; margin: 10px 0 2px; }
