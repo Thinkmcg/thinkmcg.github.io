@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -104,7 +104,8 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); ou
 .itc.ok .itc-st { color: var(--good); } .itc.miss .itc-st { color: var(--stamp); }
 .itc-ans { font-family: var(--f-read); font-size: 15px; color: var(--muted); margin: 6px 0; white-space: pre-wrap; max-height: 9em; overflow: auto; }
 .chk input:disabled + span { opacity: .55; }
-details.apa { margin-top: 6px; } details.apa summary { cursor: pointer; font-size: 14px; color: #6d4fb3; font-weight: 600; }
+details.apa { margin-top: 6px; }
+:root[data-theme="dark"] details.apa summary { color: #b9a3f0; } details.apa summary { cursor: pointer; font-size: 14px; color: #6d4fb3; font-weight: 600; }
 
 .checker { border: 2px solid var(--accent); border-radius: var(--r); padding: 16px; margin-top: 16px; }
 .checker textarea { font-family: var(--f-read); min-height: 80px; }
@@ -142,7 +143,8 @@ details.apa { margin-top: 6px; } details.apa summary { cursor: pointer; font-siz
 @media (max-width: 520px) { .two, .ansrow { grid-template-columns: 1fr; } }
 
 @media print {
-  :root { --desk: #fff; --paper: #fff; --ink: #111; --muted: #444; --line: #bbb; color-scheme: light; }
+  :root, :root[data-theme], :root:not([data-theme="light"]) { --desk: #fff; --paper: #fff; --ink: #111; --muted: #444; --line: #bbb; --manila: #e8cf95; --accent: #1f5f8b; --stamp: #b3261e; --good: #2b7a4b; --warn: #a86a00; --hl: #fff3c4; color-scheme: light; }
+  html, body, #printView { color: #111 !important; }
   html, body { background: #fff !important; }
   .wrap > :not(#printView) { display: none !important; }
   @page { margin: 0.6in; }
