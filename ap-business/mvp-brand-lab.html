@@ -305,7 +305,7 @@ const blank = () => ({
   rN: "", rYes: "", rNotes: "", rQuotes: "", ab: { aN: "", aYes: "", bN: "", bYes: "" }, fitVerdict: "", fitEvidence: "", fitProfit: "", revisions: "",
   mission: "", vision: "", words: ["", "", ""], pers: { fun: 50, price: 50, era: 50, energy: 50 },
   bName: "", slogan: "", c1: "#d2541f", c2: "#fff3c4", font: "", logoDesc: "", align1: "", align2: "", align3: "", tm: "",
-  bHyp: "", bElement: "", bA: "", bB: "", bt: { a: "", b: "", neither: "" }, bMatch: "", bNotes: "", bVerdict: "", bDecision: "",
+  bHyp: "", bElement: "", bA: "", bB: "", bt: { a: "", b: "", neither: "" }, bMatch: "", bNotes: "", bVerdict: "", bFinal: "", bDecision: "", bChange: "",
   img: {}, name: "", period: "",
 });
 let S = load() || blank();
@@ -387,7 +387,7 @@ function done(i) {
     case "results": return resultsDone();
     case "brand": return answered(S.g4, G4) && filled("mission", "vision") && words().length >= 3;
     case "kit": return filled("bName", "slogan", "font", "logoDesc", "align1", "align2", "align3");
-    case "btest": return filled("bHyp", "bElement", "bA", "bB", "bVerdict", "bDecision") && btTotal() > 0 && has(S.bt.a) && has(S.bt.b);
+    case "btest": return filled("bHyp", "bElement", "bA", "bB", "bVerdict", "bFinal", "bDecision", "bChange") && btTotal() > 0 && has(S.bt.a) && has(S.bt.b);
     case "review": return STATIONS.slice(0, -1).every((_, k) => done(k)) && filled("name");
   }
 }
@@ -631,7 +631,12 @@ const VIEWS = {
     ${area("bNotes", "Why did people choose what they chose? (optional)", "quotes and reasons", 2)}
     <h3>Verdict and branding decision</h3>
     ${verdicts("bVerdict")}
-    ${area("bDecision", "What branding decision did you make because of this test, and what evidence supports it?", "e.g., \"We kept the name SnackDash: 14 of 20 athletes (70%) chose it over FuelUp and said it sounded fast.\"", 3)}
+    <h3>Your final brand decision</h3>
+    ${tip("You're the brand owner", "Test results inform your decision, but they don't make it for you. You may go against the results if you have a good reason: the test was small or close, your testers didn't really match your target customer, or the losing option fits your mission and vision better. If you do, explain why.")}
+    <span class="lbl2">What did you decide?</span>
+    <div class="chips">${["Go with what testers chose", "Go with my choice anyway", "Combine or change both options"].map((s) => chip("bFinal", s)).join("")}</div>
+    ${area("bDecision", "What is your final branding decision, and why? Use the test results, and if you went against them, explain what else you weighed.", "e.g., \"We kept the name SnackDash: 14 of 20 athletes (70%) chose it over FuelUp and said it sounded fast.\" or \"FuelUp won 11 to 9, but that's close and only 3 testers were athletes, so we kept SnackDash because it fits our mission of fast delivery.\"", 3)}
+    ${area("bChange", "Based on brand feedback, what is one thing you might consider changing about your brand?", "name the feedback that made you think of it, e.g., \"Two people said our orange was hard to read on the box, so we might darken it.\"", 2)}
     ${tip("AP Exam connection", "Your project must show how hypothesis testing influenced a branding decision. Be ready to explain how a brand identity connects to the value proposition or vision, like quick delivery → a brand that conveys movement or urgency.", "ap")}${nav()}`; },
 
   review: () => {
@@ -706,7 +711,7 @@ function reviewBody() {
     sec("Brand kit", [["Brand preview", brandCard(), true], ["Brand name", S.bName], ["Slogan", S.slogan], ["Colors", `Main ${hex(S.c1)} · Accent ${hex(S.c2)}`], ["Font style", S.font], pic("logo", "Logo"), ["Logo meaning", S.logoDesc],
       ["Name and slogan fit", S.align1], ["Colors and font fit", S.align2], ["How the logo stands apart", S.align3], ["Name check", opt(S.tm)]]) +
     sec("How hypothesis testing influenced a branding decision", [["Element tested", S.bElement], ["Branding hypothesis", S.bHyp], ["Option A", S.bA], ["Option B", S.bB],
-      ["Results", t > 0 ? `A: ${S.bt.a || 0} · B: ${S.bt.b || 0} · Neither: ${S.bt.neither || 0} (total ${t}). ${brandWinner()}` : ""], ["Results graph", t > 0 ? brandChart() : "", t > 0], ["Testers", opt(S.bMatch)], ["Why people chose", opt(S.bNotes)], ["Verdict", VERDICT[S.bVerdict] || ""], ["Branding decision", S.bDecision]]) +
+      ["Results", t > 0 ? `A: ${S.bt.a || 0} · B: ${S.bt.b || 0} · Neither: ${S.bt.neither || 0} (total ${t}). ${brandWinner()}` : ""], ["Results graph", t > 0 ? brandChart() : "", t > 0], ["Testers", opt(S.bMatch)], ["Why people chose", opt(S.bNotes)], ["Verdict", VERDICT[S.bVerdict] || ""], ["Final decision", S.bFinal], ["Branding decision and reasoning", S.bDecision], ["One brand change to consider", S.bChange]]) +
     sec("Concept checks", [["Score", `${totalScore()} / ${totalQs}`]]);
 }
 
