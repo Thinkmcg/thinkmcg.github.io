@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AP Business Semester Final Study Guide</title>
+<style>
+:root{
+  --pine:#123d2a; --pine2:#1d5c3f; --berry:#a8201a; --berry2:#c8352c; --gold:#c9971c; --gold2:#f2d27a;
+  --snow:#fdfaf3; --ink:#1f2a24; --muted:#56645b; --card:#ffffff; --line:#e4dccb;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2}
+a{color:var(--berry)}
+
+/* ---------- header ---------- */
+header{position:relative;overflow:hidden;background:radial-gradient(ellipse at top,#1f6b48 0%,var(--pine) 60%,#0b2619 100%);color:#fff;text-align:center;padding:70px 20px 90px}
+.lights{position:absolute;top:0;left:0;right:0;height:46px;display:flex;justify-content:space-around;
+  background:radial-gradient(ellipse 60% 30px at 50% -10px,transparent 96%,#0d2a1d 97%,#0d2a1d 100%,transparent 101%) 0 0/120px 46px repeat-x}
+.lights span{width:13px;height:20px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;margin-top:18px;animation:twinkle 2.4s infinite ease-in-out}
+.lights span:nth-child(4n+1){background:#ff4d4d;color:#ff4d4d}
+.lights span:nth-child(4n+2){background:#ffd54d;color:#ffd54d;animation-delay:.6s}
+.lights span:nth-child(4n+3){background:#4dff88;color:#4dff88;animation-delay:1.2s}
+.lights span:nth-child(4n+4){background:#6ec3ff;color:#6ec3ff;animation-delay:1.8s}
+@keyframes twinkle{0%,100%{opacity:1;box-shadow:0 0 12px 3px currentColor}50%{opacity:.45;box-shadow:none}}
+.snow{position:absolute;inset:0;pointer-events:none}
+.snow i{position:absolute;top:-20px;color:#fff;opacity:.85;font-style:normal;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(560px) rotate(360deg)}}
+header .kicker{letter-spacing:.25em;text-transform:uppercase;font-size:13px;color:var(--gold2)}
+header h1{font-size:clamp(32px,6vw,56px);margin:10px 0 6px}
+header p{max-width:640px;margin:0 auto;color:#e7efe9}
+.ribbon{position:absolute;left:0;right:0;bottom:0;height:22px;background:repeating-linear-gradient(45deg,var(--berry) 0 18px,#fff 18px 26px,var(--berry2) 26px 44px,#fff 44px 52px)}
+
+main{max-width:980px;margin:0 auto;padding:30px 20px 60px}
+section{margin:46px 0}
+h2{font-size:30px;color:var(--pine);margin:0 0 14px;display:flex;align-items:center;gap:12px}
+h2 .star{color:var(--gold)}
+
+/* ---------- at a glance ---------- */
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.tag{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px 18px;box-shadow:0 2px 0 var(--line)}
+.tag::before{content:"";position:absolute;top:14px;right:14px;width:12px;height:12px;border-radius:50%;border:3px solid var(--gold)}
+.tag b{display:block;font-family:Georgia,serif;font-size:22px;color:var(--berry)}
+.tag span{color:var(--muted);font-size:15px}
+
+/* ---------- advent calendar nav ---------- */
+.advent{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.door{position:relative;display:block;text-decoration:none;color:#fff;border-radius:10px;padding:14px 12px 12px;min-height:104px;
+  background:linear-gradient(160deg,var(--pine2),var(--pine));border:2px solid var(--gold);transition:transform .15s}
+.door:nth-child(even){background:linear-gradient(160deg,var(--berry2),var(--berry))}
+.door:hover,.door:focus-visible{transform:translateY(-3px) rotate(-1deg)}
+.door .num{font-family:Georgia,serif;font-size:30px;color:var(--gold2);line-height:1}
+.door .name{font-size:14px;line-height:1.3;margin-top:6px;display:block}
+.door .done{position:absolute;top:8px;right:10px;font-size:18px;display:none}
+.door.is-done .done{display:block}
+.door.final-door{background:linear-gradient(160deg,#e3b13a,var(--gold));color:#2a1d02;border-color:var(--berry);box-shadow:0 0 0 3px var(--gold2)}
+.door.final-door .num{color:var(--berry)}
+.door.final-door .go{position:absolute;right:10px;bottom:8px;font-size:13px;font-weight:700;color:var(--berry)}
+.progress{margin:14px 0 0;font-size:15px;color:var(--muted)}
+.bar{height:12px;background:#ece5d4;border-radius:8px;overflow:hidden;margin-top:6px}
+.bar div{height:100%;width:0;background:repeating-linear-gradient(45deg,var(--berry) 0 10px,#fff 10px 14px);transition:width .4s}
+
+/* ---------- topic cards ---------- */
+.unit-banner{background:var(--pine);color:#fff;border-radius:12px;padding:14px 20px;margin:50px 0 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.unit-banner h2{color:#fff;margin:0;font-size:26px}
+.unit-banner span{color:var(--gold2);font-size:15px}
+.topic{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--berry);border-radius:12px;padding:22px 24px;margin:22px 0;scroll-margin-top:14px}
+.topic:nth-of-type(even){border-top-color:var(--pine2)}
+.topic h3{font-size:24px;margin:0 0 2px;color:var(--pine)}
+.topic h3 .code{color:var(--berry);margin-right:6px}
+.big{font-size:18px;background:#fbf6e9;border-left:4px solid var(--gold);padding:10px 14px;border-radius:6px;margin:12px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:720px){.cols{grid-template-columns:1fr}}
+.topic h4{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--berry);margin:16px 0 6px}
+dl{margin:0}
+dt{font-weight:700;color:var(--pine)}
+dd{margin:0 0 8px 0;color:#36433b}
+ul{margin:0;padding-left:20px} li{margin:4px 0}
+.quick{background:#eef5f0;border-radius:8px;padding:10px 14px;margin-top:14px}
+.trap{color:#36433b}
+.trap b{color:var(--berry)}
+.mine{display:flex;align-items:center;gap:8px;margin-top:18px;font-weight:600;color:var(--pine);cursor:pointer;width:fit-content}
+.mine input{width:20px;height:20px;accent-color:var(--berry)}
+
+/* ---------- practice ---------- */
+.practice{margin-top:16px;border-top:2px dashed var(--line);padding-top:12px}
+.pq{margin:12px 0}
+.pq p{margin:0 0 6px;font-weight:600}
+.pq ol{list-style:upper-alpha;margin:0 0 6px;padding-left:28px}
+details{background:#fff7f6;border:1px solid #f0c9c5;border-radius:8px;padding:6px 12px}
+summary{cursor:pointer;color:var(--berry);font-weight:700}
+details[open]{background:#f3faf5;border-color:#b8dcc4}
+details[open] summary{color:var(--pine2)}
+
+table.mathy{border-collapse:collapse;width:100%;background:#fff}
+table.mathy th,table.mathy td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.mathy th{background:var(--pine);color:#fff;font-weight:600}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.charts div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.charts b{color:var(--berry)}
+
+footer{background:var(--pine);color:#dfe9e2;text-align:center;padding:26px 20px;font-size:15px}
+footer .tree{font-size:30px}
+@media (prefers-reduced-motion:reduce){.snow,.lights span{animation:none}.snow{display:none}}
+@media print{header{padding:30px}.snow,.lights,.advent,.progress,.mine{display:none}details{border:none;padding:0}details>*{display:block}.topic{break-inside:avoid}}
+
+/* ---------- practice test view ---------- */
+#quizView{--ok:#1d7a45;--okbg:#e8f6ed;--bad:#b3261e;--badbg:#fdecea}
+.backbtn{display:inline-block;margin-bottom:12px;background:none;border:2px solid var(--berry);color:var(--berry);border-radius:20px;padding:6px 16px;font:600 15px "Segoe UI",sans-serif;cursor:pointer;text-decoration:none}
+.backbtn:hover{background:var(--berry);color:#fff}
+#quizView h2.qtitle{font-size:34px;color:var(--pine);margin:6px 0 12px}
+#quizView .howto{background:#fff;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:10px;padding:14px 18px}
+#quizView .howto ul{margin:6px 0 0;padding-left:20px}
+#quizView .counter{position:sticky;top:0;z-index:5;background:var(--pine);color:#fff;border-radius:0 0 10px 10px;padding:8px 16px;margin:18px 0 0;display:flex;justify-content:space-between;align-items:center;font-size:15px;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+#quizView .counter b{color:var(--gold2)}
+#quizView .set{background:#fff;border:1px solid var(--line);border-top:6px solid var(--berry);border-radius:12px;padding:20px 22px;margin:26px 0}
+#quizView .set:nth-of-type(even){border-top-color:var(--pine2)}
+#quizView .set h3{font-size:22px;color:var(--pine);margin:0 0 4px}
+#quizView .refer{font-size:14px;color:var(--muted);margin:0 0 10px}
+#quizView .stim{background:#f7f3e8;border-left:4px solid var(--gold);border-radius:6px;padding:10px 16px;margin-bottom:8px}
+#quizView .stim p{margin:6px 0}
+#quizView table{border-collapse:collapse;margin:8px 0;background:#fff}
+#quizView th,#quizView td{border:1px solid #c9c0ad;padding:5px 12px;text-align:left}
+#quizView th{background:var(--pine);color:#fff;font-weight:600}
+#quizView caption{font-weight:700;padding:4px;text-align:left}
+#quizView .q{margin:20px 0 6px;padding-top:14px;border-top:1px dashed var(--line);scroll-margin-top:60px}
+#quizView .stem{font-weight:600;margin:0 0 8px}
+#quizView .num{display:inline-block;min-width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:var(--berry);color:#fff;font-family:Georgia,serif;margin-right:8px;font-size:15px}
+#quizView .choices{display:grid;gap:7px}
+#quizView .choice{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:2px solid var(--line);border-radius:9px;padding:9px 12px;font:inherit;color:inherit;cursor:pointer;transition:border-color .12s,background .12s}
+#quizView .choice:hover{border-color:var(--gold)}
+#quizView .let{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;font-weight:700;font-size:14px}
+#quizView .choice.sel{border-color:var(--pine2);background:#eef5f0}
+#quizView .choice.sel .let{background:var(--pine2);border-color:var(--pine2);color:#fff}
+#quizView .graded .choice{cursor:default}
+#quizView .graded .choice:hover{border-color:var(--line)}
+#quizView .choice.right{border-color:var(--ok);background:var(--okbg)}
+#quizView .choice.right .let{background:var(--ok);border-color:var(--ok);color:#fff}
+#quizView .choice.wrong{border-color:var(--bad);background:var(--badbg)}
+#quizView .choice.wrong .let{background:var(--bad);border-color:var(--bad);color:#fff}
+#quizView .fb{display:none;margin-top:8px;border-radius:8px;padding:10px 14px;font-size:16px}
+#quizView .fb.show{display:block}
+#quizView .fb.good{background:var(--okbg);border:1px solid #9fd3b2;color:#174d30}
+#quizView .fb.miss{background:var(--badbg);border:1px solid #efb3ad;color:#5e1612}
+#quizView .tp{font-size:13px;opacity:.85}
+#quizView .actions{text-align:center;margin:34px 0 10px}
+#quizView .btn{font:600 18px/1 Georgia,serif;border:none;border-radius:30px;padding:16px 34px;cursor:pointer;color:#fff;background:linear-gradient(160deg,var(--berry2),var(--berry));box-shadow:0 4px 0 #6d140f}
+#quizView .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #6d140f}
+#quizView .btn.green{background:linear-gradient(160deg,var(--pine2),var(--pine));box-shadow:0 4px 0 #08200f}
+#quizView .warn{color:var(--bad);font-weight:600;min-height:24px;margin-top:10px}
+#results{display:none;background:#fff;border:3px solid var(--gold);border-radius:14px;padding:22px 24px;margin:26px 0;text-align:center;scroll-margin-top:20px}
+#results.show{display:block}
+#results .big{font-family:Georgia,serif;font-size:54px;color:var(--berry);line-height:1;background:none;border:none;padding:0;margin:0}
+#results .msg{font-size:19px;margin:8px 0 14px}
+#results .topics{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+#results .topics span{border-radius:20px;padding:4px 12px;font-size:14px;border:1px solid var(--line)}
+#results .t-ok{background:var(--okbg);border-color:#9fd3b2}
+#results .t-miss{background:var(--badbg);border-color:#efb3ad}
+#results .missed{text-align:left;margin-top:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="snow" aria-hidden="true" id="snow"></div>
+  <div class="kicker">AP Business with Personal Finance</div>
+  <h1>Semester Final Study Guide</h1>
+  <p>Units 1 and 2, Topics 1.1 through 2.5. Open one door a day, unwrap the practice answers, and check off each topic once you have it down.</p>
+  <div class="ribbon"></div>
+</header>
+
+<main id="guideView">
+
+<section id="glance">
+  <h2><span class="star">&#9733;</span> The Exam at a Glance</h2>
+  <div class="glance">
+    <div class="tag"><b>60 questions</b><span>Multiple choice, four answer choices each (A-D). You may take it all at once or in Part A and Part B (30 each).</span></div>
+    <div class="tag"><b>Scenario sets</b><span>Like the AP exam: each question starts with a short business story or data table. Several questions share one scenario.</span></div>
+    <div class="tag"><b>Topics 1.1-2.5</b><span>About 24 questions from Unit 1 and 36 from Unit 2 (Marketing through Price).</span></div>
+    <div class="tag"><b>Calculator on</b><span>A basic calculator is built into the exam for pricing and percentage questions.</span></div>
+  </div>
+  <h4 style="color:var(--berry);letter-spacing:.12em;text-transform:uppercase;font-size:14px;margin:22px 0 6px">How to attack a scenario set</h4>
+  <ol>
+    <li><b>Read the question first</b>, then the scenario, so you know what to hunt for.</li>
+    <li><b>Underline the clues</b>: who pays, what it costs, what customers say, what rivals do, what changed.</li>
+    <li><b>Name the topic</b> before looking at the choices ("this is a pricing-strategy question").</li>
+    <li><b>Eliminate</b> choices that are true in general but not supported by <i>this</i> scenario.</li>
+    <li><b>For tables</b>, turn counts into rates (orders &divide; emails sent) before comparing.</li>
+  </ol>
+</section>
+
+<section id="calendar">
+  <h2><span class="star">&#9733;</span> Advent Calendar of Topics</h2>
+  <div class="advent" id="advent">
+    <a class="door" href="#t11"><span class="num">1.1</span><span class="name">What Is a Business?</span><span class="done">&#127873;</span></a>
+    <a class="door" href="#t12"><span class="num">1.2</span><span class="name">Markets &amp; Competitive Advantage</span><span class="done">&#127873;</span></a>
+    <a class="door" href="#t13"><span class="num">1.3</span><span class="name">PESTEL Factors</span><span class="done">&#127873;</span></a>
+    <a class="door" href="#t14"><span class="num">1.4</span><span class="name">Where Business Ideas Come From</span><span class="done">&#127873;</span></a>
+    <a class="door" href="#t15"><span class="num">1.5</span><span class="name">Vision</span><span class="done">&#127873;</span></a>
+    <a class="door" href="#t16"><span class="num">1.6</span><span class="name">Business Ethics</span><span class="done">&#127873;</span></a>
+    <a class="door" href="#t17"><span class="num">1.7</span><span class="name">Organization, Roles &amp; Responsibilities</span><span class="done">&#127873;</span></a>
+    <a class="door" href="#t18"><span class="num">1.8</span><span class="name">Supply Chains</span><span class="done">&#127873;</span></a>
+    <a class="door" href="#t21"><span class="num">2.1</span><span class="name">Marketing to Customers</span><span class="done">&#127873;</span></a>
+    <a class="door" href="#t22"><span class="num">2.2</span><span class="name">Consumer Behavior</span><span class="done">&#127873;</span></a>
+    <a class="door" href="#t23"><span class="num">2.3</span><span class="name">Market Research</span><span class="done">&#127873;</span></a>
+    <a class="door" href="#t24"><span class="num">2.4</span><span class="name">Product</span><span class="done">&#127873;</span></a>
+    <a class="door" href="#t25"><span class="num">2.5</span><span class="name">Price</span><span class="done">&#127873;</span></a>
+    <a class="door" href="#math"><span class="num">&#9733;</span><span class="name">Math &amp; Charts You Need</span><span class="done">&#127873;</span></a>
+    <a class="door final-door" href="#practice"><span class="num">&#127876;</span><span class="name"><b>Practice Test</b><br>30 questions, scored for you</span></a>
+  </div>
+  <div class="progress"><span id="progtext">0 of 14 topics checked off</span><div class="bar"><div id="progbar"></div></div></div>
+</section>
+
+<!-- ======================= UNIT 1 ======================= -->
+<div class="unit-banner"><h2>Unit 1: Businesses, Competition, and New Ideas</h2><span>about 24 questions</span></div>
+
+<article class="topic" id="t11">
+  <h3><span class="code">1.1</span>What Is a Business?</h3>
+  <div class="big">A business makes and delivers products (goods, services, or both) to solve a customer's problem, need, or want. It must <b>create value</b> for customers and <b>capture value</b> to survive.</div>
+  <div class="cols">
+    <div><h4>Key Terms</h4><dl>
+      <dt>Customer vs. consumer</dt><dd>The customer <i>pays</i>; the consumer <i>uses</i>. A parent buying a toy for a child: parent = customer, child = consumer.</dd>
+      <dt>Need vs. want</dt><dd>A need is required to live or function; a want is nice to have.</dd>
+      <dt>Market opportunity</dt><dd>An unmet problem, need, or want a business could serve at a profit.</dd>
+      <dt>Value creation</dt><dd>The customer's benefit: the product solves their problem.</dd>
+      <dt>Value capture</dt><dd>Charging a price higher than what the product cost to make.</dd>
+    </dl></div>
+    <div><h4>Watch Out</h4><ul class="trap">
+      <li><b>Trap:</b> Only physical goods count. Services are products too.</li>
+      <li><b>Trap:</b> Value creation means profit. Profit is <i>capture</i>.</li>
+      <li><b>Trap:</b> Customer and consumer are always the same person.</li>
+    </ul>
+    <div class="quick"><b>Quick test:</b> Can you describe it without a dollar sign? Probably <b>creation</b>. Is the point the price or the margin? <b>Capture</b>.</div></div>
+  </div>
+  <div class="practice"><h4>Practice</h4>
+    <div class="pq"><p>A company buys tablets for its warehouse workers to track inventory. Who is the consumer?</p>
+      <ol><li>The company</li><li>The warehouse workers</li><li>The tablet maker</li><li>The store that sold the tablets</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>B. The workers <i>use</i> the tablets; the company that pays is the customer.</details></div>
+    <div class="pq"><p>Which is an example of value creation?</p>
+      <ol><li>A repair shop charges $200 for a job that costs it $90</li><li>A mechanic fixes a family's brakes so they can drive safely</li><li>A shop raises prices for the holidays</li><li>A shop earns $10,000 in monthly revenue</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>B. It describes the customer's benefit. A, C, and D are about the business's money.</details></div>
+  </div>
+  <label class="mine"><input type="checkbox" data-topic="t11"> I've got 1.1 wrapped up</label>
+</article>
+
+<article class="topic" id="t12">
+  <h3><span class="code">1.2</span>Markets and Competitive Advantage</h3>
+  <div class="big">A market is any place, physical or online, where buyers and sellers meet. Through <b>voluntary exchange</b> they settle on a <b>market price</b>. <b>Competitive advantage</b> is the ability to outperform rivals.</div>
+  <div class="cols">
+    <div><h4>Key Terms</h4><dl>
+      <dt>Market reach</dt><dd>Local, regional, or global.</dd>
+      <dt>Market share</dt><dd>One business's portion of a market's total sales.</dd>
+      <dt>Commodity</dt><dd>Nearly identical across sellers, so buyers choose on price (wheat, sugar, gasoline).</dd>
+      <dt>Product differentiation</dt><dd>Making a product stand out from rivals'.</dd>
+      <dt>Barrier to entry</dt><dd>Patents, regulations, locked-up suppliers, high startup costs, or low prices at scale that keep newcomers out.</dd>
+      <dt>Monopoly</dt><dd>The single seller of a unique product, protected by barriers.</dd>
+    </dl></div>
+    <div><h4>Three Ways to Win</h4><ul>
+      <li><b>Commodity?</b> Produce <b>efficiently</b> (lowest cost).</li>
+      <li><b>Can stand apart?</b> Show <b>superiority</b> through quality, features, or brand.</li>
+      <li><b>Want to protect a lead?</b> Build <b>barriers to entry</b>.</li></ul>
+      <h4>Watch Out</h4><ul class="trap"><li><b>Trap:</b> Bigger company = advantage. Size alone is not an edge.</li><li><b>Trap:</b> A popular big company is a monopoly. Not if it still has rivals.</li></ul></div>
+  </div>
+  <div class="practice"><h4>Practice</h4>
+    <div class="pq"><p>Corn farmers sell nearly identical corn at the market price. Which strategy best creates a competitive advantage?</p>
+      <ol><li>Advertising that their corn is special</li><li>Charging more than other farmers</li><li>Lowering production costs through efficient equipment</li><li>Becoming the largest farm in the county</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>C. Corn is a commodity, so the low-cost producer wins.</details></div>
+    <div class="pq"><p>An inventor patents a new bike lock so no rival can legally copy it. The patent is best described as</p>
+      <ol><li>a barrier to entry</li><li>value capture</li><li>a commodity</li><li>voluntary exchange</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>A. A patent legally blocks rivals from entering with the same product.</details></div>
+  </div>
+  <label class="mine"><input type="checkbox" data-topic="t12"> I've got 1.2 wrapped up</label>
+</article>
+
+<article class="topic" id="t13">
+  <h3><span class="code">1.3</span>PESTEL Factors and the Business Environment</h3>
+  <div class="big">PESTEL scans the <b>outside</b> forces a business cannot control: <b>P</b>olitical, <b>E</b>conomic, <b>S</b>ocial, <b>T</b>echnological, <b>E</b>nvironmental, <b>L</b>egal. Use it to judge whether a market is attractive or risky, and to see which careers it opens or closes.</div>
+  <table class="mathy">
+    <tr><th>Factor</th><th>Examples</th></tr>
+    <tr><td><b>Political</b></td><td>Tariffs and trade policy, taxes, subsidies, mandates, bans, political stability</td></tr>
+    <tr><td><b>Economic</b></td><td>Household income, inflation, unemployment, interest rates</td></tr>
+    <tr><td><b>Social</b></td><td>Demographics, cultural norms, lifestyle trends, population growth</td></tr>
+    <tr><td><b>Technological</b></td><td>Internet access, automation, rate of innovation</td></tr>
+    <tr><td><b>Environmental</b></td><td>Geography, access to resources, waste policy, customers' green attitudes</td></tr>
+    <tr><td><b>Legal</b></td><td>Employment, consumer protection, health and safety, intellectual property, antitrust laws</td></tr>
+  </table>
+  <div class="quick"><b>Watch out:</b> There are <b>two E's</b>, economic and environmental. PESTEL is about the world <b>outside</b> the firm; a firm's own strengths and weaknesses belong to SWOT.</div>
+  <div class="practice"><h4>Practice</h4>
+    <div class="pq"><p>The government places a new tax on imported steel. A bike maker that uses imported steel is facing a change in which factor?</p>
+      <ol><li>Social</li><li>Political</li><li>Technological</li><li>Environmental</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>B. Tariffs are trade policy, a political factor.</details></div>
+    <div class="pq"><p>Unemployment in a city rises sharply. Why might this make the city less attractive for a new restaurant?</p>
+      <ol><li>It is a legal factor that bans new restaurants</li><li>Fewer people have steady paychecks to spend on eating out</li><li>It changes the city's geography</li><li>It increases the rate of innovation</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>B. Unemployment is an economic factor that shrinks customer spending.</details></div>
+  </div>
+  <label class="mine"><input type="checkbox" data-topic="t13"> I've got 1.3 wrapped up</label>
+</article>
+
+<article class="topic" id="t14">
+  <h3><span class="code">1.4</span>How Do Business Ideas Originate?</h3>
+  <div class="big">An <b>entrepreneur</b> develops a new business and takes on its risks and rewards. Ideas come from <b>noticing problems</b>, and design thinking tests them cheaply before betting big.</div>
+  <div class="cols">
+    <div><h4>Idea-Generation Strategies</h4><ul>
+      <li><b>Observing:</b> what people <i>do</i></li><li><b>Interviewing:</b> <i>why</i> they do it</li><li><b>Surveying:</b> <i>how many</i> share the problem</li>
+      <li><b>Market research:</b> find gaps in what rivals offer</li><li><b>Technical research:</b> study how something works to build a new capability</li><li><b>Experimenting</b></li></ul>
+      <h4>Risk and Reward</h4><p style="margin:0">Risks: <b>financial</b>, <b>physical</b>, and <b>human-resource</b> costs, with <b>no guaranteed revenue</b>. Why take them? <b>Potential profits</b>, the <b>satisfaction of solving a problem</b>, or <b>passion</b>. Existing businesses take this risk too.</p></div>
+    <div><h4>Design Thinking: 3 Stages</h4><ol>
+      <li><b>Identify and validate</b> the problem (observe, interview, survey)</li>
+      <li><b>Develop a solution</b> (brainstorm, sketch, prototype)</li>
+      <li><b>Validate the solution</b> with a <b>minimum viable product (MVP)</b></li></ol>
+      <div class="quick"><b>MVP</b> = the simplest version with only core features, made to <i>test</i> the idea cheaply. It can be a sketch, a description, or a rough model. It is <b>not</b> a small finished product.</div></div>
+  </div>
+  <div class="practice"><h4>Practice</h4>
+    <div class="pq"><p>Ana surveyed 60 classmates and confirmed that most struggle to find affordable used textbooks. What should she do next?</p>
+      <ol><li>Rent a store for a used-book shop</li><li>Brainstorm and sketch possible solutions</li><li>Survey the same classmates again</li><li>Trademark a business name</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>B. The problem is validated, so stage two is developing a solution.</details></div>
+    <div class="pq"><p>Which is the best example of a minimum viable product?</p>
+      <ol><li>A one-page website that takes pre-orders for a product not yet built</li><li>A factory run of 10,000 units</li><li>A national TV ad campaign</li><li>A finished product with every planned feature</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>A. It tests real demand cheaply before building the full product.</details></div>
+  </div>
+  <label class="mine"><input type="checkbox" data-topic="t14"> I've got 1.4 wrapped up</label>
+</article>
+
+<article class="topic" id="t15">
+  <h3><span class="code">1.5</span>Vision</h3>
+  <div class="big"><b>Core values</b> guide how a business acts. <b>Core competencies</b> are what it does better than rivals. The <b>vision</b> is the destination; the <b>mission</b> is the road.</div>
+  <div class="cols">
+    <div><h4>Vision or Mission?</h4><dl>
+      <dt>Vision statement</dt><dd>Core values plus future aspirations; broad and inspiring. <i>"A world where every child can read."</i></dd>
+      <dt>Mission statement</dt><dd>What the business does and how; concrete and present-day. <i>"We publish free, easy-to-read books for young learners."</i></dd>
+    </dl><p style="margin:0">Both statements communicate purpose to employees and inform customers and investors.</p></div>
+    <div><h4>Three Kinds of Organizations</h4><table class="mathy">
+      <tr><th>Type</th><th>Goal</th></tr>
+      <tr><td>For-profit business</td><td>Profit for owners, fulfill its mission, stay viable</td></tr>
+      <tr><td>Social enterprise</td><td>Profit <b>and</b> a social objective, at the same time</td></tr>
+      <tr><td>Nonprofit</td><td>Serves the public good; <b>reinvests any surplus</b>; often uses grants and donations</td></tr></table>
+      <div class="quick"><b>Quick test:</b> Who is the surplus for? Owners = business. The cause = nonprofit. Both = social enterprise.</div></div>
+  </div>
+  <div class="practice"><h4>Practice</h4>
+    <div class="pq"><p>"We repair and tune bikes for city commuters at our two downtown shops." This is best described as a</p>
+      <ol><li>vision statement</li><li>core competency</li><li>mission statement</li><li>slogan</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>C. It names what the business does and how, in concrete, present-day words.</details></div>
+    <div class="pq"><p>A food bank takes in donations and grants, and every dollar left over goes back into buying more food. It is a</p>
+      <ol><li>social enterprise</li><li>nonprofit organization</li><li>corporation</li><li>partnership</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>B. It serves the public good and reinvests its surplus.</details></div>
+  </div>
+  <label class="mine"><input type="checkbox" data-topic="t15"> I've got 1.5 wrapped up</label>
+</article>
+
+<article class="topic" id="t16">
+  <h3><span class="code">1.6</span>Business Ethics</h3>
+  <div class="big">Business ethics are the standards of right and wrong that guide a business. A true <b>ethical dilemma</b> is <b>value versus value</b> (or a value versus a goal), not simply right versus wrong.</div>
+  <div class="cols">
+    <div><h4>Encouraging Ethics</h4><ul>
+      <li><b>Code of conduct</b></li><li><b>Ethics training</b></li><li><b>Internal repercussions</b> (warning, retraining, firing)</li><li><b>Leaders modeling</b> the behavior: the most powerful tool</li></ul>
+      <h4>Why It Pays</h4><p style="margin:0">Ethics attracts customers and employees and builds <b>brand loyalty</b>. How a firm responds to misconduct shapes its reputation and profits.</p>
+      <h4>Where Problems Come From</h4><p style="margin:0">Falsifying or hiding information, misusing property, harming people. <b>Incentive structures</b> (for example, bonuses based only on sales) can push people at <i>any</i> level toward bad choices.</p></div>
+    <div><h4>Resolving a Dilemma</h4><ol>
+      <li>Name the values in conflict.</li>
+      <li>List <b>internal</b> stakeholders (owners, managers, employees) and <b>external</b> stakeholders (customers, government, community).</li>
+      <li>Weigh the benefits and harms for each, plus the effect on reputation and culture.</li>
+      <li>Choose the <b>greatest total benefit and least total harm</b>, or the choice most consistent with the firm's <b>vision and values</b>.</li></ol>
+      <div class="quick"><b>Watch out:</b> Legal does not automatically mean ethical. The law is the floor, not the ceiling.</div></div>
+  </div>
+  <div class="practice"><h4>Practice</h4>
+    <div class="pq"><p>A manager is told to change numbers on a safety report so an inspection will pass. This situation is best described as</p>
+      <ol><li>a true ethical dilemma between two values</li><li>a right-versus-wrong situation, not a dilemma</li><li>an incentive structure</li><li>a legal factor in PESTEL</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>B. Falsifying a report is simply wrong; the only question is whether the manager has the courage to refuse.</details></div>
+    <div class="pq"><p>Which of the following is an <b>external</b> stakeholder?</p>
+      <ol><li>A shift manager</li><li>An owner</li><li>The surrounding community</li><li>An employee</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>C. Customers, government agencies, and the community are outside the business.</details></div>
+  </div>
+  <label class="mine"><input type="checkbox" data-topic="t16"> I've got 1.6 wrapped up</label>
+</article>
+
+<article class="topic" id="t17">
+  <h3><span class="code">1.7</span>Organization, Roles, and Responsibilities</h3>
+  <div class="big">Every legal form balances three things: <b>control</b>, <b>funding</b>, and <b>liability</b>.</div>
+  <table class="mathy">
+    <tr><th>Form</th><th>Control</th><th>Funding</th><th>Personally liable?</th></tr>
+    <tr><td><b>Sole proprietorship</b></td><td>Owner keeps full control and plays every role</td><td>Less access</td><td><b>Yes</b></td></tr>
+    <tr><td><b>Partnership</b></td><td>Partners share control and divide roles by strength</td><td>Less access</td><td><b>Yes</b></td></tr>
+    <tr><td><b>LLC</b></td><td>Owners keep control</td><td>Less access</td><td><b>No</b>, personal property is shielded</td></tr>
+    <tr><td><b>Corporation</b></td><td>Owners <b>cede control</b>: shareholders elect a board, which oversees executives</td><td><b>Greater access</b> (sells shares), faster growth</td><td><b>No</b>, the company bears liability</td></tr>
+  </table>
+  <div class="cols">
+    <div><h4>The Six Departments</h4><dl>
+      <dt>Sales and Marketing</dt><dd>Finds customers, advertises, closes sales</dd>
+      <dt>Research and Development</dt><dd>Designs and improves products</dd>
+      <dt>Operations</dt><dd>Makes the product and runs the daily work</dd>
+      <dt>Accounting</dt><dd>Records money that already came in or went out</dd>
+      <dt>Finance</dt><dd>Plans how to raise and invest money going forward</dd>
+      <dt>Human Resources</dt><dd>Hires, trains, pays, and supports workers</dd></dl></div>
+    <div><h4>Outsourcing</h4><p style="margin:0">Paying an outside firm to do a task when it can do it <b>more efficiently or at lower cost</b>. Keep core strengths in house. It is a normal strategy, not a sign of failure.</p>
+      <div class="quick"><b>Quick test:</b> Protection? LLC or corporation. Big money? Corporation. Full control? Sole proprietorship.</div></div>
+  </div>
+  <div class="practice"><h4>Practice</h4>
+    <div class="pq"><p>Two friends want to co-own a landscaping company, keep control of decisions, and protect their homes if the business is sued. Which form fits best?</p>
+      <ol><li>Sole proprietorship</li><li>Partnership</li><li>Limited liability company</li><li>Corporation</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>C. An LLC lets owners keep control while shielding personal property.</details></div>
+    <div class="pq"><p>A company must decide whether to borrow money or sell stock to build a new warehouse. Which department owns this decision?</p>
+      <ol><li>Accounting</li><li>Finance</li><li>Operations</li><li>Human Resources</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>B. Finance plans how to raise and invest money; Accounting records what already happened.</details></div>
+  </div>
+  <label class="mine"><input type="checkbox" data-topic="t17"> I've got 1.7 wrapped up</label>
+</article>
+
+<article class="topic" id="t18">
+  <h3><span class="code">1.8</span>Supply Chains</h3>
+  <div class="big">A supply chain is every person and step from <b>raw materials &rarr; manufacturing &rarr; storage and distribution &rarr; customer</b>. Services have supply chains too: employees, resources, and delivery systems.</div>
+  <div class="cols">
+    <div><h4>Artisan vs. Mass Production</h4><ul>
+      <li><b>Artisan:</b> skilled hand work, high quality, small batches, higher cost per item</li>
+      <li><b>Mass:</b> machines and assembly lines, high volume, low cost per item</li></ul>
+      <p style="margin:6px 0 0">Choose based on <b>what customers value</b>, the firm's <b>core competency</b>, and the <b>competition</b>.</p>
+      <h4>Choosing Suppliers</h4><p style="margin:0">Weigh <b>cost, quality, efficiency, convenience, and risk</b>, never price alone.</p></div>
+    <div><h4>Strategy Drives the Chain</h4><ul>
+      <li><b>Low price</b> &rarr; cheap, trusted suppliers, bulk orders, scale</li>
+      <li><b>High quality</b> &rarr; best materials and skilled suppliers</li>
+      <li><b>Barriers to entry</b> &rarr; exclusive supplier or distributor deals</li></ul>
+      <h4>Supply Chain Risks</h4><p style="margin:0">Natural disasters, political instability, shortages, production errors, a supplier's bad reputation, and relying on a <b>single</b> supplier or location.</p></div>
+  </div>
+  <div class="practice"><h4>Practice</h4>
+    <div class="pq"><p>A discount store promises the lowest prices in town. Which supply chain choice fits its strategy?</p>
+      <ol><li>Buying in huge amounts from the cheapest reliable suppliers</li><li>Paying extra for handmade goods</li><li>Signing exclusive deals with luxury brands</li><li>Using only artisan production</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>A. A low-price strategy builds the chain around cost and scale.</details></div>
+    <div class="pq"><p>Which is part of a <b>service</b> supply chain for a tutoring company?</p>
+      <ol><li>Raw cotton</li><li>An assembly line</li><li>Tutors, lesson plans, and a scheduling app</li><li>A cargo ship</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>C. Service chains are built from employees, resources, and delivery systems.</details></div>
+  </div>
+  <label class="mine"><input type="checkbox" data-topic="t18"> I've got 1.8 wrapped up</label>
+</article>
+
+<!-- ======================= UNIT 2 ======================= -->
+<div class="unit-banner"><h2>Unit 2: Marketing (Topics 2.1-2.5)</h2><span>about 36 questions</span></div>
+
+<article class="topic" id="t21">
+  <h3><span class="code">2.1</span>Marketing to Customers</h3>
+  <div class="big"><b>Marketing</b> is every activity that identifies customers' needs and wants and promotes, sells, and delivers products, not just advertising. It starts with <b>customer data</b>.</div>
+  <div class="cols">
+    <div><h4>Two Kinds of Data</h4><dl>
+      <dt>Demographic</dt><dd>Measurable facts: age, sex, race, ethnicity, income, location</dd>
+      <dt>Psychographic</dt><dd>How a person thinks and lives: interests, activities, values, lifestyle (even when reported as a percentage!)</dd></dl>
+      <p style="margin:0">Collected with digital tools, surveys and interviews, or bought from other businesses.</p>
+      <h4>Segmentation</h4><dl>
+      <dt>Market segmentation</dt><dd>Sorting customers into groups with shared traits</dd>
+      <dt>Target market</dt><dd>The segment(s) the business chooses to serve</dd>
+      <dt>Customer profile (persona)</dt><dd>A <b>made-up</b> person who stands in for the target segment, with a name, age, budget, habits, and goal</dd></dl></div>
+    <div><h4>Building Relationships</h4><dl>
+      <dt>Customer acquisition cost (CAC)</dt><dd>What it costs to win one new customer</dd>
+      <dt>Customer lifetime value (LTV)</dt><dd>Total profit from one customer over time</dd></dl>
+      <p style="margin:0"><b>Personalized service, rewards programs, and feedback</b> lower CAC (loyal customers refer friends) and raise LTV (loyal customers keep buying).</p>
+      <h4>Data Risks</h4><p style="margin:0">Privacy violations, <b>data breaches</b>, fraud, and <b>identity theft</b> hurt customers and damage the business's <b>reputation</b>. Collect only what you need and protect it.</p></div>
+  </div>
+  <div class="practice"><h4>Practice</h4>
+    <div class="pq"><p>A survey asks, "What is your household income?" This collects</p>
+      <ol><li>psychographic data</li><li>qualitative data</li><li>demographic data</li><li>situational data</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>C. Income is a measurable demographic fact.</details></div>
+    <div class="pq"><p>A bakery starts a free birthday-cupcake program for repeat customers. The most likely effect is to</p>
+      <ol><li>raise customer lifetime value</li><li>raise per-unit cost permanently</li><li>replace the need for a target market</li><li>increase the risk of price gouging</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>A. Rewards keep customers returning, which raises LTV.</details></div>
+  </div>
+  <label class="mine"><input type="checkbox" data-topic="t21"> I've got 2.1 wrapped up</label>
+</article>
+
+<article class="topic" id="t22">
+  <h3><span class="code">2.2</span>Consumer Behavior</h3>
+  <div class="big">People buy to meet <b>needs and wants</b>. Choices among rivals are shaped by <b>price, differentiated features, availability, and advertising</b>.</div>
+  <div class="cols">
+    <div><h4>How People Decide</h4><ul>
+      <li><b>Consequential purchase</b> (car, laptop) &rarr; careful, <b>rational</b> process that costs time</li>
+      <li><b>Everyday purchase</b> (gum, soda) &rarr; <b>habitual</b>, little thought</li></ul>
+      <h4>Four Factor Groups</h4><dl>
+      <dt>Personal</dt><dd>Age, sex, education, income, budget, occupation, lifestyle</dd>
+      <dt>Psychological</dt><dd>Values, perceptions, learning, motivations</dd>
+      <dt>Social and cultural</dt><dd>Peers, family, status, norms, media</dd>
+      <dt>Situational</dt><dd>Store design, timing, availability</dd></dl>
+      <h4>Purchasing Patterns</h4><p style="margin:0">When, how often, and how much people buy. Reshaped by <b>new laws</b> and <b>new technology</b>, which can create <b>substitute products</b>.</p></div>
+    <div><h4>Cialdini's 7 Principles of Influence</h4><table class="mathy">
+      <tr><th>Principle</th><th>Tactic points to...</th></tr>
+      <tr><td>Scarcity</td><td>"Only 3 left," "Sale ends tonight"</td></tr>
+      <tr><td>Authority</td><td>An expert (doctor, engineer, chef)</td></tr>
+      <tr><td>Social proof</td><td>How many others chose it (reviews, best seller)</td></tr>
+      <tr><td>Liking</td><td>A friendly, relatable seller</td></tr>
+      <tr><td>Reciprocity</td><td>A gift first (free sample)</td></tr>
+      <tr><td>Consistency</td><td>A small yes leading to a bigger yes</td></tr>
+      <tr><td>Unity</td><td>"You're one of us"</td></tr></table>
+      <div class="quick"><b>Honest vs. manipulation:</b> A tactic is honest when its claim is <b>true</b>. A fake shortage, fake expert, or fake review is <b>manipulation</b>.</div></div>
+  </div>
+  <div class="practice"><h4>Practice</h4>
+    <div class="pq"><p>A toothpaste ad says, "Recommended by 9 out of 10 dentists." Which principle is this?</p>
+      <ol><li>Scarcity</li><li>Authority</li><li>Unity</li><li>Reciprocity</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>B. It leans on credible experts (with a touch of social proof among dentists).</details></div>
+    <div class="pq"><p>A grocery store places candy at every checkout lane. Which factor group is it using?</p>
+      <ol><li>Personal</li><li>Psychological</li><li>Social and cultural</li><li>Situational</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>D. Store design in the moment is a situational influence.</details></div>
+  </div>
+  <label class="mine"><input type="checkbox" data-topic="t22"> I've got 2.2 wrapped up</label>
+</article>
+
+<article class="topic" id="t23">
+  <h3><span class="code">2.3</span>Market Research</h3>
+  <div class="big">Research trades a guess for evidence. It checks an idea's <b>desirability</b> (do they want it?), <b>feasibility</b> (can we make and deliver it?), and <b>viability</b> (can it earn a profit and last?).</div>
+  <div class="cols">
+    <div><h4>Types of Data and Research</h4><dl>
+      <dt>Quantitative</dt><dd>Counts and measures: how many, how much, how often</dd>
+      <dt>Qualitative</dt><dd>Descriptive: why and how people think and feel</dd>
+      <dt>Secondary research</dt><dd>Data others already gathered (government, industry reports). Cheap; great for sizing a market and studying rivals, but may be old or too general.</dd>
+      <dt>Primary research</dt><dd>Your own new data to test a <b>hypothesis</b>: surveys (numbers from a crowd), focus groups and interviews (the why), observations, experiments, and A/B tests.</dd></dl></div>
+    <div><h4>Good Research Needs</h4><ul>
+      <li>A <b>sample</b> large enough to represent your real customers (five friends is not a study)</li>
+      <li><b>Neutral questions</b>. Biased: "Don't you love our amazing smoothie?" Neutral: "On a scale of 1-5, how likely are you to buy a smoothie?"</li></ul>
+      <div class="quick"><b>Quick test:</b> "How big is the market / who else is out there?" = <b>secondary</b>. "Will my customers do this?" = <b>primary</b>.</div>
+      <p style="margin:10px 0 0">Charts are covered in the <a href="#math">Math &amp; Charts</a> section below.</p></div>
+  </div>
+  <div class="practice"><h4>Practice</h4>
+    <div class="pq"><p>A store records customers' written reasons for returning products. This data is</p>
+      <ol><li>quantitative</li><li>qualitative</li><li>secondary</li><li>demographic</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>B. Reasons and feelings are descriptive, qualitative data.</details></div>
+    <div class="pq"><p>A founder finds that customers love her idea, but the materials needed cost far more than customers will pay. This finding most directly questions the idea's</p>
+      <ol><li>desirability</li><li>feasibility</li><li>viability</li><li>segmentation</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>C. Viability asks whether it can earn a profit. (Customers wanting it = desirability; being able to make it = feasibility.)</details></div>
+  </div>
+  <label class="mine"><input type="checkbox" data-topic="t23"> I've got 2.3 wrapped up</label>
+</article>
+
+<article class="topic" id="t24">
+  <h3><span class="code">2.4</span>Product</h3>
+  <div class="big">Six stages of product development, in order: <b>Ideation &rarr; Validation &rarr; Design &rarr; Messaging &rarr; Production &rarr; Launch</b>. Validate <i>before</i> you design.</div>
+  <div class="cols">
+    <div><h4>Key Terms</h4><dl>
+      <dt>Minimum viable product (MVP)</dt><dd>The simplest working version, used in validation to test demand cheaply</dd>
+      <dt>Product-market fit</dt><dd>Enough paying customers want it to generate a profit</dd>
+      <dt>Value proposition</dt><dd>Three parts: <b>who</b> it serves, <b>what problem</b> it solves, <b>why it is better</b> than alternatives (the edge is not always price)</dd>
+      <dt>Branding</dt><dd>Distinguishes the product, raises awareness, builds loyalty. <b>Brand identity</b> = name, term, symbol, design; it should match the vision and value proposition and is often <b>trademarked</b>.</dd>
+      <dt>Generic product</dt><dd>Unbranded and cheaper; some price-focused customers prefer it</dd></dl></div>
+    <div><h4>Product Life Cycle</h4><table class="mathy">
+      <tr><th>Stage</th><th>Signs</th><th>Marketing move</th></tr>
+      <tr><td><b>Introduction</b></td><td>New, low sales</td><td>Raise awareness</td></tr>
+      <tr><td><b>Growth</b></td><td>Sales climbing, copycats appear</td><td>Differentiate and advertise</td></tr>
+      <tr><td><b>Maturity</b></td><td>Sales flat, many rivals, longest stage</td><td>Build loyalty, differentiate, innovate</td></tr>
+      <tr><td><b>Decline</b></td><td>Demand falling, newer options exist</td><td>Cut costs, redesign, or discontinue</td></tr></table>
+      <div class="quick"><b>Watch out:</b> The life cycle is about <b>market demand</b> over time, not how long one item lasts before it wears out.</div></div>
+  </div>
+  <div class="practice"><h4>Practice</h4>
+    <div class="pq"><p>A startup has brainstormed a new water bottle and is now designing its final shape. Which stage did it skip?</p>
+      <ol><li>Messaging</li><li>Validation</li><li>Production</li><li>Launch</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>B. Validation comes between ideation and design, so you don't perfect something nobody wants.</details></div>
+    <div class="pq"><p>A brand-new app has very few users because almost no one has heard of it. The best marketing focus is to</p>
+      <ol><li>raise awareness</li><li>discontinue the app</li><li>build loyalty among long-time users</li><li>cut costs because demand is falling</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>A. That's the introduction stage.</details></div>
+  </div>
+  <label class="mine"><input type="checkbox" data-topic="t24"> I've got 2.4 wrapped up</label>
+</article>
+
+<article class="topic" id="t25">
+  <h3><span class="code">2.5</span>Price</h3>
+  <div class="big">The <b>per-unit cost is the floor</b>. A product is <b>unprofitable</b> if its price is <b>at or below</b> its per-unit cost.</div>
+  <div class="cols">
+    <div><h4>Four Pricing Strategies</h4><dl>
+      <dt>Value-based</dt><dd>Price matches customers' perceived worth; for <b>differentiated</b> products</dd>
+      <dt>Competitive (price matching)</dt><dd>Price near what rivals charge; for similar products</dd>
+      <dt>Cost-based</dt><dd>Per-unit cost <b>+ target profit</b></dd>
+      <dt>Penetration</dt><dd>Low starting price to grab market share fast, raised later</dd></dl>
+      <h4>Pricing Power</h4><p style="margin:0">The ability to raise prices without losing many customers. It is <b>low</b> in crowded, undifferentiated markets and when demand is <b>elastic</b> (buyers react strongly to price changes).</p></div>
+    <div><h4>Illegal Pricing</h4><table class="mathy">
+      <tr><th>Practice</th><th>What it is</th></tr>
+      <tr><td><b>Price collusion</b></td><td>Rivals secretly agree on prices instead of competing</td></tr>
+      <tr><td><b>Price gouging</b></td><td>Unfairly high prices during a crisis</td></tr>
+      <tr><td><b>Price discrimination</b></td><td>Different prices based on a <b>protected status</b> (race, sex, religion, national origin)</td></tr></table>
+      <div class="quick"><b>Legal:</b> student, senior, and bulk discounts open to everyone who qualifies.</div>
+      <div class="quick"><b>Quick test:</b> Worth to buyers = value. What rivals charge = competitive. Guarantee a profit = cost-based. Grab share fast = penetration.</div></div>
+  </div>
+  <div class="practice"><h4>Practice</h4>
+    <div class="pq"><p>A T-shirt costs $4 to make. Using cost-based pricing with a $2 target profit, what is the price?</p>
+      <ol><li>$2</li><li>$4</li><li>$6</li><li>$8</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>C. $4 cost + $2 target profit = $6.</details></div>
+    <div class="pq"><p>A movie theater charges students $2 less than other adults. This is</p>
+      <ol><li>legal, because the discount is open to anyone who qualifies</li><li>illegal price discrimination</li><li>illegal price collusion</li><li>illegal price gouging</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>A. Student status is not a protected status.</details></div>
+  </div>
+  <label class="mine"><input type="checkbox" data-topic="t25"> I've got 2.5 wrapped up</label>
+</article>
+
+<article class="topic" id="math">
+  <h3><span class="code">&#9733;</span>Math &amp; Charts You Need</h3>
+  <div class="big">The exam has data tables. Your calculator is on, but the math is always simple: subtract, multiply, and turn counts into percentages.</div>
+  <table class="mathy">
+    <tr><th>What to find</th><th>How</th><th>Example</th></tr>
+    <tr><td>Profit (or loss) per unit</td><td>Price &minus; per-unit cost</td><td>$10 &minus; $6 = <b>$4 profit</b>; $5 &minus; $6 = <b>$1 loss</b></td></tr>
+    <tr><td>Total profit</td><td>(Price &minus; cost) &times; units sold</td><td>($5 &minus; $3) &times; 100 = <b>$200</b></td></tr>
+    <tr><td>Rate / percentage</td><td>Part &divide; total &times; 100</td><td>30 buyers &divide; 200 visitors = <b>15%</b></td></tr>
+    <tr><td>Market share</td><td>Firm's sales &divide; total market sales &times; 100</td><td>$25K &divide; $100K = <b>25%</b></td></tr>
+    <tr><td>Change</td><td>New &minus; old</td><td>Share fell from 25% to 20% = <b>5 percentage points</b></td></tr>
+  </table>
+  <h4>Pick the Right Chart</h4>
+  <div class="charts">
+    <div><b>Bar chart</b><br>Compare separate categories (sales by flavor, interest by age group)</div>
+    <div><b>Stacked bar chart</b><br>Categories plus the parts inside each (sales per store, split morning/afternoon)</div>
+    <div><b>Line graph</b><br>Change over time (monthly sales, Jan-Jun)</div>
+    <div><b>Pie chart</b><br>Shares of <i>one</i> whole at one moment (slices add to 100%)</div>
+  </div>
+  <div class="practice"><h4>Practice</h4>
+    <div class="pq"><p>Ad A was shown to 500 people and got 40 sign-ups. Ad B was shown to 250 people and got 30 sign-ups. Which ad performed better?</p>
+      <ol><li>Ad A, because it got more sign-ups</li><li>Ad B, with a 12% rate vs. 8% for Ad A</li><li>They performed the same</li><li>It can't be determined from this data</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>B. 40 &divide; 500 = 8%; 30 &divide; 250 = 12%. Always compare rates, not raw counts.</details></div>
+    <div class="pq"><p>A shop wants to show what share of December sales came from gifts, decorations, and food. Which chart fits best?</p>
+      <ol><li>Line graph</li><li>Pie chart</li><li>Bar chart over 12 months</li><li>Stacked bar chart by store</li></ol>
+      <details><summary>&#127873; Unwrap the answer</summary>B. Parts of one whole at one moment.</details></div>
+  </div>
+  <label class="mine"><input type="checkbox" data-topic="math"> I've got the math &amp; charts wrapped up</label>
+</article>
+
+</main>
+
+<main id="quizView" hidden>
+  <a class="backbtn" href="#calendar">&larr; Back to the Study Guide</a>
+  <h2 class="qtitle">&#127876; Semester Final Practice Test</h2>
+  <div class="howto"><b>How it works</b>
+    <ul>
+      <li>30 questions in the same scenario-set style as the Semester Final, covering Topics 1.1 through 2.5.</li>
+      <li>Each scenario is followed by several questions. Read the scenario carefully, just like on the real exam.</li>
+      <li>Click the answer you think is best. You can change your answer any time before you check your score.</li>
+      <li>When you finish, click <b>Check My Answers</b> to see your score, the topics to review, and an explanation of the correct answer for every question you missed.</li>
+      <li>You may use a basic calculator, just like on the final.</li>
+    </ul>
+  </div>
+  <div class="counter" aria-live="polite"><span>&#127876; Answered: <b id="answered">0</b> of 30</span><span id="scoreMini"></span></div>
+  <form id="quiz" onsubmit="return false"></form>
+  <div class="actions">
+    <button class="btn" id="checkBtn" type="button">&#127873; Check My Answers</button>
+    <div class="warn" id="warn"></div>
+  </div>
+  <div id="results" aria-live="polite"></div>
+  <p style="text-align:center"><a class="backbtn" href="#calendar">&larr; Back to the Study Guide</a></p>
+</main>
+
+
+<footer>
+  <div class="tree">&#127876;</div>
+  You've got this. Rest up, read carefully, and good luck on the Semester Final!<br>
+  <span style="color:var(--gold2)">Merry Christmas from AP Business</span>
+</footer>
+
+<script>
+// falling snow
+(function(){
+  var s=document.getElementById('snow'); if(!s) return;
+  for(var i=0;i<34;i++){var f=document.createElement('i');f.textContent=i%3?'❄':'•';
+    f.style.left=(Math.random()*100)+'%';f.style.fontSize=(8+Math.random()*16)+'px';
+    f.style.animationDuration=(7+Math.random()*9)+'s';f.style.animationDelay=(-Math.random()*14)+'s';s.appendChild(f);}
+})();
+// progress tracker (saved in this browser)
+(function(){
+  var KEY='apbus-final-studyguide', saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+  var boxes=document.querySelectorAll('input[data-topic]');
+  function update(){
+    var n=0; boxes.forEach(function(b){
+      var door=document.querySelector('.door[href="#'+b.dataset.topic+'"]');
+      if(door) door.classList.toggle('is-done',b.checked); if(b.checked) n++;});
+    document.getElementById('progtext').textContent=n+' of '+boxes.length+' topics checked off'+(n===boxes.length?' — all wrapped! 🎄':'');
+    document.getElementById('progbar').style.width=(100*n/boxes.length)+'%';
+  }
+  boxes.forEach(function(b){ b.checked=!!saved[b.dataset.topic];
+    b.addEventListener('change',function(){saved[b.dataset.topic]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}update();});});
+  update();
+})();
+
+var TOPIC_NAMES={'1.1':'What Is a Business?','1.2':'Markets & Competitive Advantage','1.3':'PESTEL Factors','1.4':'Business Ideas','1.5':'Vision','1.6':'Business Ethics','1.7':'Organization & Roles','1.8':'Supply Chains','2.1':'Marketing to Customers','2.2':'Consumer Behavior','2.3':'Market Research','2.4':'Product','2.5':'Price'};
+function tbl(cap,h,rows){return '<table><caption>'+cap+'</caption><tr>'+h.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'+rows.map(function(r){return '<tr>'+r.map(function(x){return '<td>'+x+'</td>'}).join('')+'</tr>'}).join('')+'</table>';}
+
+// a = index of the correct choice (0=A ... 3=D)
+var SETS=[
+{title:'Polar Pop Shaved Ice',stim:'<p>Lucas owns Polar Pop, a shaved-ice stand at a city park, as a sole proprietorship. Each cup costs him $1.50 to make (ice, syrup, cup, and spoon), and he sells it for $4.00. On a typical summer week he sells 200 cups, but on very hot days his sales nearly double.</p><p>Lucas wants to open five more stands across the city, which would cost far more than any bank will lend him. Meanwhile, the city council is debating a ban on sugary drink and snack sales within 500 feet of schools.</p>',
+ qs:[
+ {t:'1.7',q:'If Lucas organizes Polar Pop as a corporation to raise money for five new stands, which trade-off would he most likely face?',c:['He would keep full control but would become personally liable for more debt.','He would gain greater access to funding but would give up some control to shareholders and a board of directors.','He would lose access to funding but would gain full control of every decision.','He would have to become a nonprofit and reinvest every dollar of surplus.'],a:1,e:'A corporation sells shares to raise money (greater funding and growth), but owners cede control to shareholders, who elect a board.'},
+ {t:'2.5',q:'Based on the scenario, what is Polar Pop\'s profit in a typical summer week?',c:['$300','$800','$500','$250'],a:2,e:'Profit per cup = $4.00 - $1.50 = $2.50. Weekly profit = $2.50 x 200 cups = $500.'},
+ {t:'1.3',q:'The proposed ban on sugary snack sales near schools is an example of which PESTEL factor?',c:['Political','Social','Technological','Environmental'],a:0,e:'Government mandates and bans are political factors. (Social would be people\'s own changing tastes, not a government action.)'},
+ {t:'2.2',q:'Polar Pop\'s sales nearly doubling on very hot days is best explained by which kind of influence on consumer behavior?',c:['Personal factors, such as age and income','Psychological factors, such as values','Social and cultural factors, such as peers','Situational influences, such as timing and conditions in the moment'],a:3,e:'Situational influences are in-the-moment forces like timing, store design, and availability. A hot day changes what people want right now.'}
+ ]},
+{title:'Gingerbread Lane Bakery',stim:'<p>Gingerbread Lane Bakery began selling holiday cookie boxes in its signature red-and-white striped boxes, stamped with its gingerbread-house logo. The table shows cookie box sales for the first four weeks of the season.</p>'+tbl('Holiday Cookie Boxes Sold',['Week','Boxes sold'],[['Week 1','40'],['Week 2','65'],['Week 3','90'],['Week 4','140']])+'<p>The bakery also left comment cards at the register. Many customers wrote comments such as "Smells like my grandma\'s kitchen" and "The perfect teacher gift."</p>',
+ qs:[
+ {t:'2.3',q:'The owner wants to show how weekly cookie box sales changed over the four weeks. Which type of chart is most appropriate?',c:['A pie chart','A line graph','A single bar showing total boxes sold','A table of customer names'],a:1,e:'A line graph shows how a value changes over time. A pie chart shows parts of one whole at one moment.'},
+ {t:'2.3',q:'Which conclusion is supported by the data in the table?',c:['Sales grew by the same number of boxes every week.','Sales fell between Week 3 and Week 4.','Sales in Week 4 were more than three times sales in Week 1.','The bakery sold exactly 300 boxes in Week 4.'],a:2,e:'Week 4 (140) divided by Week 1 (40) = 3.5, so Week 4 sales were more than three times Week 1. The weekly increases were 25, 25, and 50, so they were not the same.'},
+ {t:'2.3',q:'The comments customers wrote on the cards are best described as',c:['qualitative data, because they describe how customers feel','quantitative data, because they can be counted','secondary research, because someone else collected them','demographic data, because they describe customers\' ages'],a:0,e:'Qualitative data describes why and how people think and feel. These comments were collected by the bakery itself, so they are primary, not secondary.'},
+ {t:'2.4',q:'The bakery\'s name, gingerbread-house logo, and red-and-white striped box are best described as its',c:['value proposition','product life cycle','minimum viable product','brand identity'],a:3,e:'Brand identity is the name, term, symbol, and design that stand for a product.'}
+ ]},
+{title:'SkyCast Weather App',stim:'<p>Two college friends noticed that hikers at a state park kept stopping on the trail to check three different weather apps. They created SkyCast, an app that combines trail maps with minute-by-minute storm alerts.</p><p>Five years later, most phones come with a free built-in weather app that offers similar alerts, and SkyCast\'s downloads have dropped every month for a year.</p><p>SkyCast recently discovered that hackers stole the email addresses and saved locations of 20,000 users.</p>',
+ qs:[
+ {t:'1.4',q:'The founders\' idea for SkyCast came mainly from which strategy for generating new product ideas?',c:['Surveying thousands of hikers','Observing how people acted on the trail','Technical research into weather satellites','Buying data from another business'],a:1,e:'Observing means watching what people actually do to spot a problem, even one they never mention out loud.'},
+ {t:'2.4',q:'SkyCast is in which stage of the product life cycle, and which response best fits that stage?',c:['Introduction; spend heavily to make people aware the app exists','Growth; advertise to keep up with rapidly rising downloads','Maturity; launch a rewards program for loyal users','Decline; cut costs or redesign the app, and consider discontinuing it'],a:3,e:'Demand is falling because a newer option (built-in apps) has arrived, which signals decline. In decline, businesses cut costs, redesign, or discontinue.'},
+ {t:'2.1',q:'Which of the following describes a risk the data theft creates for SkyCast\'s users?',c:['Stolen emails and locations could be used for fraud or to target users with scams.','The theft will lower SkyCast\'s per-unit cost.','The theft turns SkyCast\'s data into psychographic data.','The theft guarantees that SkyCast\'s customer lifetime value will rise.'],a:0,e:'Stored personal data that is breached can expose customers to fraud and identity theft, and the breach also damages the business\'s reputation.'},
+ {t:'1.6',q:'Which response to the data theft is most likely to protect SkyCast\'s reputation?',c:['Keep the theft quiet so users do not delete the app','Blame the hackers and say SkyCast did nothing wrong','Promptly tell affected users, fix the security flaw, and explain the steps taken','Wait to see whether any users notice a problem'],a:2,e:'How a business responds to misconduct or mistakes shapes its reputation. Owning the problem quickly and openly keeps trust; hiding it can destroy trust for years.'}
+ ]},
+{title:'Evergreen Hollow Tree Farm',stim:'<p>Evergreen Hollow sells Christmas trees at a roadside stand along a highway where three other lots sell similar trees for about $70. Shoppers usually stop at the first lot with a fair price.</p><p>The farm also sells handmade wreaths through its website, shipping them to customers in all 50 states. Each wreath is custom-decorated by hand to the customer\'s order. Local gardeners often praise the farm\'s rare skill at growing healthy trees in poor, rocky soil.</p>',
+ qs:[
+ {t:'1.2',q:'Which of the following best describes the reach of Evergreen Hollow\'s markets?',c:['Only local, because the farm is in one town','Only global, because it has a website','Local for its trees and national for its wreaths','Regional for its trees and local for its wreaths'],a:2,e:'A business can be in several markets at once. Its roadside stand serves local buyers, and its website reaches buyers across the country.'},
+ {t:'2.5',q:'Which pricing strategy best fits Evergreen Hollow\'s Christmas trees?',c:['Competitive pricing, keeping its price close to the $70 other lots charge','Value-based pricing, charging $150 because its trees are special','Penetration pricing, selling trees for $20 forever','Agreeing with the other lots that everyone will charge $100'],a:0,e:'The trees are similar to rivals\' and shoppers compare prices easily, so competitive pricing fits. Agreeing with rivals on a price is illegal collusion.'},
+ {t:'1.8',q:'Why does artisan production make sense for Evergreen Hollow\'s wreaths?',c:['It is the cheapest way to make thousands of identical wreaths.','Customers want custom, hand-decorated wreaths made to their order.','Artisan production removes the need for any suppliers.','Mass production is illegal for holiday products.'],a:1,e:'Artisan production fits when customers value quality, detail, or a custom fit. Mass production fits when customers want a low price on identical items.'},
+ {t:'1.5',q:'The farm\'s skill at growing healthy trees in poor, rocky soil is best described as a',c:['core value','mission statement','vision statement','core competency'],a:3,e:'A core competency is a capability or expertise that lets a business outperform rivals. Core values are beliefs that guide behavior.'}
+ ]},
+{title:'Kringle Kicks',stim:'<p>Kringle Kicks sells limited-edition sneakers online. Its latest email reads: "Holiday Drop: only 50 pairs, and the sale ends at midnight!" Members of its "Sneakerhead Club" get a second message: "You\'re one of us, so you get first access before the public."</p><p>Kringle Kicks groups its customers into segments to decide whom to target with each sneaker release.</p>',
+ qs:[
+ {t:'2.2',q:'"Only 50 pairs, and the sale ends at midnight!" draws on which of Cialdini\'s principles of influence?',c:['Authority','Reciprocity','Scarcity','Liking'],a:2,e:'Scarcity: people want more of what is rare or running out. It is honest only if there really are just 50 pairs.'},
+ {t:'2.2',q:'The "You\'re one of us" message to Sneakerhead Club members draws on which principle?',c:['Unity','Social proof','Consistency','Authority'],a:0,e:'Unity: people say yes to those they see as part of their own group.'},
+ {t:'2.1',q:'Which of the following segments is based on psychographic characteristics?',c:['Customers ages 18-24','Customers who live in the Northeast','Customers with household incomes over $100,000','Customers who collect rare sneakers as a hobby'],a:3,e:'Psychographics describe interests, activities, values, and lifestyle, such as a hobby. Age, location, and income are demographic.'}
+ ]},
+{title:'North Star Toys',stim:'<p>North Star Toys is a corporation that designs and sells toys. Each toy costs North Star about $8 to make, and it sells for $25.</p><p>In November, North Star cannot find enough trained workers to staff its warehouse for the holiday rush. Also, a product manager learns that a small part on a new toy truck can break off and could be a choking hazard for very young children. Fixing the design would delay the truck past the holidays and cost the company its biggest sales season for that toy.</p>',
+ qs:[
+ {t:'1.7',q:'Which department should handle the shortage of trained warehouse workers?',c:['Accounting','Research and Development','Human Resources','Sales and Marketing'],a:2,e:'Human Resources hires, trains, and supports workers.'},
+ {t:'1.7',q:'Who elects North Star Toys\' board of directors?',c:['The company\'s customers','The company\'s shareholders','The company\'s department managers','The government'],a:1,e:'In a corporation, shareholders own the company and elect the board, which oversees the executives.'},
+ {t:'1.6',q:'After weighing the effects on internal and external stakeholders, which course of action is most ethical?',c:['Fix the design before selling the truck, even though it delays sales','Sell the truck as is, because most children will never break the part','Sell the truck as is and fix the design next year','Sell the truck only in stores where managers will not notice the problem'],a:0,e:'The possible harm to children (external stakeholders) far outweighs a delayed sales season, and selling an unsafe product would badly damage the company\'s reputation.'},
+ {t:'1.1',q:'Which of the following describes value capture at North Star Toys?',c:['A child has fun playing with a new toy.','A parent finds a gift that the child loves.','North Star sells a toy for $25 that costs $8 to make.','North Star designs toys that teach counting.'],a:2,e:'Value capture is charging a price above what the product cost to make ($25 - $8 = $17). The other choices describe value created for customers.'}
+ ]},
+{title:'Frosty Fitness',stim:'<p>Jordan wants to start Frosty Fitness, offering 30-minute lunchtime workout classes for busy parents who work downtown. Jordan\'s hypothesis is: "Busy parents will pay $15 for a 30-minute lunchtime class."</p><p>To get started, Jordan would rent a studio and buy equipment for about $3,000 from savings, with no guarantee that anyone will sign up.</p>',
+ qs:[
+ {t:'2.3',q:'Which of the following is the best way for Jordan to test the hypothesis?',c:['Ask ten friends who own gyms whether they like the idea','Offer a few trial classes downtown at $15 and count how many parents sign up and pay','Read a national report on the fitness industry','Ask parents, "Wouldn\'t you love an amazing lunchtime class?"'],a:1,e:'Primary research tests your own hypothesis directly with real customers and real prices. Friends are not a representative sample, a national report cannot answer this specific question, and a leading question biases the answers.'},
+ {t:'2.3',q:'Suppose Jordan surveyed only ten friends who own gyms. What is the biggest problem with this research?',c:['The sample is too small and does not represent Jordan\'s target customers.','Ten people is too many for a survey.','Gym owners always give qualitative answers.','Surveys can only be used for secondary research.'],a:0,e:'A good sample is large enough and looks like the actual customers. Gym-owner friends are neither busy downtown parents nor a fair sample.'},
+ {t:'2.4',q:'Jordan\'s trial classes sell out every week and a waitlist forms. This is evidence of',c:['the decline stage of the product life cycle','price gouging','product-market fit','a barrier to entry'],a:2,e:'Product-market fit means enough customers want the product (and will pay) to generate a profit.'},
+ {t:'1.4',q:'The $3,000 Jordan would spend on the studio and equipment is an example of which kind of risk in bringing a new product to market?',c:['A human-resource cost','A physical cost','A legal cost','A financial cost'],a:3,e:'Money spent before any sales is a financial cost. Physical costs are effort and energy; human-resource costs are people\'s time and work.'}
+ ]},
+{title:'Cocoa Corner',stim:'<p>Cocoa Corner sells hot chocolate from a holiday market booth. The owner gathered the following data.</p>'+tbl('Cocoa Corner Drink Data',['Drink','Per-unit cost','Price'],[['Classic Cocoa','$1.20','$3.00'],['Peppermint Deluxe','$2.80','$2.75'],['Marshmallow Mountain','$1.90','$4.00']])+'<p>Cocoa Corner spends about $6 on online ads for every new customer it wins.</p>',
+ qs:[
+ {t:'2.5',q:'Based on the table, which drink is unprofitable at its current price?',c:['Classic Cocoa','Peppermint Deluxe','Marshmallow Mountain','None of the drinks'],a:1,e:'A product is unprofitable when its price is at or below its per-unit cost. Peppermint Deluxe sells for $2.75 but costs $2.80, so it loses 5 cents per cup.'},
+ {t:'2.5',q:'A new cocoa booth opens nearby and sells cocoa for $1 during its first week to pull customers away from Cocoa Corner, planning to raise its price later. This strategy is',c:['penetration pricing','value-based pricing','price gouging','cost-based pricing'],a:0,e:'Penetration pricing uses a low starting price to win market share quickly, then raises the price once customers are won.'},
+ {t:'2.1',q:'The $6 Cocoa Corner spends on ads to win each new customer is its',c:['customer lifetime value','per-unit cost','customer acquisition cost','market share'],a:2,e:'Customer acquisition cost (CAC) is what a business spends on marketing to win one new customer. Lifetime value (LTV) is the total profit from that customer over time.'}
+ ]}
+];
+
+// ---------- build ----------
+var LET='ABCD', form=document.getElementById('quiz'), all=[], n=0;
+SETS.forEach(function(s){
+  var first=n+1, last=n+s.qs.length, sec=document.createElement('section'); sec.className='set';
+  var h='<h3>&#10052; '+s.title+'</h3><p class="refer">Questions '+first+' through '+last+' refer to the following.</p><div class="stim">'+s.stim+'</div>';
+  s.qs.forEach(function(q){
+    n++; q.n=n; all.push(q);
+    h+='<div class="q" id="q'+n+'"><p class="stem"><span class="num">'+n+'</span>'+q.q+'</p><div class="choices" role="radiogroup" aria-label="Question '+n+'">';
+    q.c.forEach(function(c,i){h+='<button type="button" class="choice" role="radio" aria-checked="false" data-q="'+(n-1)+'" data-i="'+i+'"><span class="let">'+LET[i]+'</span><span>'+c+'</span></button>';});
+    h+='</div><div class="fb" id="fb'+n+'"></div></div>';
+  });
+  sec.innerHTML=h; form.appendChild(sec);
+});
+
+var picks={}, graded=false;
+function countAnswered(){var k=Object.keys(picks).length;document.getElementById('answered').textContent=k;return k;}
+form.addEventListener('click',function(e){
+  var b=e.target.closest('.choice'); if(!b||graded) return;
+  var qi=+b.dataset.q; picks[qi]=+b.dataset.i;
+  b.parentNode.querySelectorAll('.choice').forEach(function(x){var on=x===b;x.classList.toggle('sel',on);x.setAttribute('aria-checked',on);});
+  countAnswered(); document.getElementById('warn').textContent='';
+});
+
+document.getElementById('checkBtn').addEventListener('click',function(){
+  if(graded){reset();return;}
+  var k=countAnswered();
+  if(k<all.length){
+    var miss=all.filter(function(q,i){return !(i in picks)}).map(function(q){return q.n});
+    if(!this.dataset.confirm){
+      this.dataset.confirm='1';
+      document.getElementById('warn').innerHTML='You have '+(all.length-k)+' unanswered question'+(all.length-k>1?'s':'')+' ('+miss.join(', ')+'). Click the button again to check anyway, or <a href="#q'+miss[0]+'">jump to question '+miss[0]+'</a>.';
+      return;
+    }
+  }
+  grade();
+});
+
+function grade(){
+  graded=true; form.classList.add('graded');
+  var right=0, byTopic={}, missed=[];
+  all.forEach(function(q,i){
+    var p=picks[i], ok=p===q.a, fb=document.getElementById('fb'+q.n);
+    byTopic[q.t]=byTopic[q.t]||[0,0]; byTopic[q.t][1]++;
+    var btns=document.querySelectorAll('#q'+q.n+' .choice');
+    btns.forEach(function(b,j){b.classList.remove('sel'); if(j===q.a) b.classList.add('right'); else if(j===p) b.classList.add('wrong');});
+    if(ok){right++;byTopic[q.t][0]++;fb.className='fb show good';fb.innerHTML='&#9989; Correct! <span class="tp">(Topic '+q.t+' '+TOPIC_NAMES[q.t]+')</span>';}
+    else{missed.push(q);
+      fb.className='fb show miss';
+      fb.innerHTML=(p===undefined?'&#10060; Not answered.':'&#10060; You chose <b>'+LET[p]+'</b>.')+' The correct answer is <b>'+LET[q.a]+': '+q.c[q.a]+'</b><br>'+q.e+'<br><span class="tp">Review: <a href="#t'+q.t.replace('.','')+'">Topic '+q.t+' '+TOPIC_NAMES[q.t]+'</a></span>';}
+  });
+  var pct=Math.round(100*right/all.length), msg;
+  if(pct>=90) msg='&#127775; Outstanding! You are ready for the final.';
+  else if(pct>=80) msg='&#127876; Great work! Review the few you missed and you\'re set.';
+  else if(pct>=70) msg='&#127873; Solid start. Go back over the topics in red below.';
+  else msg='&#10052; Keep at it! Revisit the Study Guide for the topics in red, then try again.';
+  var chips=Object.keys(byTopic).sort().map(function(t){var v=byTopic[t];return '<span class="'+(v[0]===v[1]?'t-ok':'t-miss')+'">'+t+' '+TOPIC_NAMES[t]+': '+v[0]+'/'+v[1]+'</span>';}).join('');
+  var list=missed.length?'<div class="missed"><b>Questions to review:</b> '+missed.map(function(q){return '<a href="#q'+q.n+'">#'+q.n+'</a>';}).join(', ')+'</div>':'';
+  var r=document.getElementById('results');
+  r.innerHTML='<div class="big">'+right+' / '+all.length+'</div><div style="font-size:20px;color:var(--muted)">'+pct+'%</div><div class="msg">'+msg+'</div><b>Score by topic</b><div class="topics">'+chips+'</div>'+list;
+  r.classList.add('show');
+  document.getElementById('scoreMini').textContent='Score: '+right+'/'+all.length+' ('+pct+'%)';
+  var btn=document.getElementById('checkBtn'); btn.innerHTML='&#8635; Try Again'; btn.classList.add('green'); btn.dataset.confirm='';
+  document.getElementById('warn').textContent='';
+  r.scrollIntoView();
+}
+
+function reset(){
+  graded=false; picks={}; form.classList.remove('graded');
+  document.querySelectorAll('.choice').forEach(function(b){b.className='choice';b.setAttribute('aria-checked','false');});
+  document.querySelectorAll('.fb').forEach(function(f){f.className='fb';f.innerHTML='';});
+  var r=document.getElementById('results'); r.className=''; r.innerHTML='';
+  document.getElementById('scoreMini').textContent='';
+  var btn=document.getElementById('checkBtn'); btn.innerHTML='&#127873; Check My Answers'; btn.classList.remove('green');
+  countAnswered(); document.getElementById('quizView').scrollIntoView();
+}
+
+
+// ---------- views: study guide <-> practice test ----------
+function showView(){
+  var h=location.hash, quiz=(h==='#practice'||/^#q\d+$/.test(h)||h==='#results');
+  document.getElementById('guideView').hidden=quiz;
+  document.getElementById('quizView').hidden=!quiz;
+  var el=h==='#practice'?document.getElementById('quizView'):(h?document.querySelector(h):null);
+  if(el) el.scrollIntoView(); else if(quiz) document.getElementById('quizView').scrollIntoView();
+}
+window.addEventListener('hashchange',showView);
+showView();
+</script>
+</body>
+</html>
