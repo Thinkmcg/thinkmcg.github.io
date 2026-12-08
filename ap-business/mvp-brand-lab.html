@@ -1,0 +1,774 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MVP and Brand Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Inter+Tight:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Fraunces:opsz,wght@9..144,700&family=Caveat:wght@700&display=swap">
+<style>
+/* Same lab shell as the Customer Lab and Market Research Lab: station tabs and the active station on the left; a live dashboard and badges on the right (stacks below on phones). */
+:root {
+  --bg: #f6f4f1; --panel: #ffffff; --soft: #f0ece6; --ink: #221c16; --muted: #6a5f55; --line: #e0d8ce;
+  --brand: #d2541f; --brand-ink: #ffffff; --blue: #2f6fd1; --sun: #d99000; --rose: #c93a52; --plum: #7a4fd6; --ok: #138a5e;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; --f-body: "Inter Tight", "Segoe UI", system-ui, sans-serif; --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace; --r: 14px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15120f; --panel: #1f1a16; --soft: #2a231d; --ink: #f1ebe4; --muted: #b5a99c; --line: #3a3129; --brand: #ff8a50; --brand-ink: #1a0f08; --blue: #7da8ff; --sun: #ffc04d; --rose: #ff7b8f; --plum: #b394ff; --ok: #4fd1a5; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #15120f; --panel: #1f1a16; --soft: #2a231d; --ink: #f1ebe4; --muted: #b5a99c; --line: #3a3129; --brand: #ff8a50; --brand-ink: #1a0f08; --blue: #7da8ff; --sun: #ffc04d; --rose: #ff7b8f; --plum: #b394ff; --ok: #4fd1a5; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--ink); margin: 0; }
+body { font-family: var(--f-body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: 16px; padding-block: 20px 48px; display: grid; gap: 16px; }
+header.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px; }
+h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 5.2vw, 50px); line-height: 1; margin: 0; letter-spacing: -.02em; }
+h1 span { color: var(--brand); }
+.sub { margin: 6px 0 0; font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.xp { min-width: 240px; display: grid; gap: 6px; }
+.xp .row { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.xp .row b { color: var(--ink); }
+.bar { height: 12px; border-radius: 6px; background: var(--soft); overflow: hidden; border: 1px solid var(--line); }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--brand), var(--sun)); transition: width .4s; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.layout > main, .layout > aside { min-width: 0; }
+.tabs { display: grid; gap: 8px; margin-bottom: 12px; }
+.tabgroup { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tabgroup .lbl { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); min-width: 64px; }
+.tab { font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); padding: 6px 12px; display: inline-flex; gap: 8px; align-items: center; }
+.tab .n { font-family: var(--f-mono); font-size: 12px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); }
+.tab.on { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--panel)); }
+.tab.done .n { background: var(--brand); color: var(--brand-ink); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(16px, 3vw, 26px); }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--brand); margin-bottom: 6px; }
+h2 { font-family: var(--f-display); font-weight: 800; font-size: clamp(24px, 3.4vw, 32px); line-height: 1.1; margin: 0 0 8px; text-wrap: balance; }
+h3 { font-size: 17px; margin: 22px 0 8px; }
+p { margin: 0 0 12px; max-width: 72ch; }
+.lead { color: var(--muted); }
+label.f { display: grid; gap: 5px; font-weight: 600; font-size: 14.5px; margin-bottom: 12px; }
+label.f small, .lbl2 small { font-weight: 400; color: var(--muted); }
+.lbl2 { font-weight: 600; font-size: 14.5px; margin-bottom: 6px; display: block; }
+input[type=text], input[type=number], textarea, select { font: inherit; font-size: 15.5px; color: var(--ink); background: var(--panel); border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 11px; width: 100%; min-width: 0; }
+textarea { min-height: 72px; resize: vertical; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chip { font: inherit; font-size: 14px; cursor: pointer; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); padding: 6px 12px; }
+.chip.on { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.chip:disabled { cursor: default; }
+.tip { border-left: 4px solid var(--sun); background: color-mix(in srgb, var(--sun) 10%, var(--panel)); border-radius: 0 10px 10px 0; padding: 12px 14px; margin: 0 0 14px; }
+.tip b.h { display: block; font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+.ap { border-left-color: var(--plum); background: color-mix(in srgb, var(--plum) 10%, var(--panel)); }
+.def { border-left-color: var(--blue); background: color-mix(in srgb, var(--blue) 9%, var(--panel)); }
+.data { border: 1.5px dashed var(--line); border-radius: 12px; padding: 14px; margin: 0 0 14px; background: var(--soft); }
+.data .h { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: 6px; display: block; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tbl th, .tbl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tbl th { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.tbl input { font-size: 14px; padding: 6px 8px; }
+.scroll { overflow-x: auto; }
+.nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.btn { font: inherit; font-weight: 700; cursor: pointer; border-radius: 10px; padding: 10px 16px; background: var(--brand); color: var(--brand-ink); border: 1.5px solid var(--brand); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.small { padding: 6px 12px; font-size: 14px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.q { display: grid; gap: 4px; margin-bottom: 12px; }
+.flag { font-size: 13.5px; margin: 0; }
+.flag.ok { color: var(--ok); }
+.flag.warn { color: var(--sun); }
+.flag.bad { color: var(--rose); }
+.game { border: 1.5px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+.game .scn { font-weight: 600; margin-bottom: 8px; }
+.game .fb { font-size: 14px; margin-top: 8px; }
+.game .fb.ok { color: var(--ok); }
+.game .fb.no { color: var(--rose); }
+.choice.right { background: var(--ok); color: #fff; border-color: var(--ok); }
+.choice.wrong { border-color: var(--rose); color: var(--rose); }
+.vp-opt { display: block; width: 100%; text-align: left; font: inherit; font-size: 14.5px; cursor: pointer; border-radius: 10px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); padding: 10px 12px; margin-bottom: 8px; }
+.vp-opt.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--panel)); }
+.vp-opt.wrong { border-color: var(--rose); }
+.verdicts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.verdict { font: inherit; cursor: pointer; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); padding: 12px; font-weight: 700; }
+.verdict.on[data-val="supported"] { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--panel)); }
+.verdict.on[data-val="partly"] { border-color: var(--sun); background: color-mix(in srgb, var(--sun) 12%, var(--panel)); }
+.verdict.on[data-val="not"] { border-color: var(--rose); background: color-mix(in srgb, var(--rose) 12%, var(--panel)); }
+.stages { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 0 0 16px; counter-reset: st; }
+.stage { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 8px; font-size: 12.5px; background: var(--panel); position: relative; }
+.stage b { display: block; font-size: 14px; margin-bottom: 2px; }
+.stage b::before { counter-increment: st; content: counter(st) ". "; color: var(--muted); font-family: var(--f-mono); font-size: 12px; }
+.stage.here { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--panel)); }
+.stage.here::after { content: "You are here"; position: absolute; top: -10px; right: 6px; font-family: var(--f-mono); font-size: 10.5px; background: var(--brand); color: var(--brand-ink); padding: 1px 6px; border-radius: 999px; }
+.stage.msg { border-style: dashed; border-color: var(--brand); }
+.exs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.ex { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; font-size: 14.5px; }
+.ex b { display: block; font-family: var(--f-display); font-size: 18px; margin-bottom: 2px; }
+.ex .t { font-family: var(--f-mono); font-size: 11.5px; color: var(--blue); text-transform: uppercase; letter-spacing: .06em; }
+.feat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+.mustbtn { font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; border-radius: 999px; padding: 7px 12px; border: 1.5px solid var(--line); background: var(--panel); color: var(--muted); min-width: 118px; }
+.mustbtn.on { background: var(--ok); border-color: var(--ok); color: #fff; }
+.formats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.fmt { font: inherit; text-align: left; cursor: pointer; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); padding: 10px; display: grid; gap: 2px; min-width: 0; }
+.fmt .mi { font-size: 24px; line-height: 1.1; }
+.fmt span:not(.mi) { font-size: 12.5px; color: var(--muted); }
+.fmt.on { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--panel)); }
+.slot { border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+.upload { display: grid; place-items: center; gap: 4px; border: 2px dashed var(--line); border-radius: 12px; padding: 18px; text-align: center; cursor: pointer; color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+.upload input { max-width: 100%; }
+.preview { display: block; max-width: 100%; max-height: 340px; border-radius: 10px; border: 1px solid var(--line); margin: 0 auto 10px; background: #fff; }
+.vpout { font-family: var(--f-display); font-size: 19px; line-height: 1.35; border-radius: 12px; padding: 14px 16px; background: color-mix(in srgb, var(--brand) 8%, var(--panel)); border: 1.5px solid color-mix(in srgb, var(--brand) 40%, var(--line)); margin-bottom: 10px; }
+.vpout .blank { color: var(--muted); font-style: italic; font-family: var(--f-body); font-size: 16px; }
+.checks { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 4px; }
+.meter { display: flex; gap: 10px; align-items: center; font-weight: 700; padding: 10px 14px; border-radius: 12px; margin: 0 0 14px; }
+.meter.met { background: color-mix(in srgb, var(--ok) 14%, var(--panel)); border: 1.5px solid var(--ok); }
+.meter.miss { background: color-mix(in srgb, var(--rose) 12%, var(--panel)); border: 1.5px solid var(--rose); }
+.meter.none { background: var(--soft); border: 1.5px dashed var(--line); color: var(--muted); font-weight: 400; }
+.inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 600; font-size: 14.5px; }
+.inline input { width: 90px; }
+.slider { display: grid; grid-template-columns: 110px minmax(0, 1fr) 110px; gap: 10px; align-items: center; font-size: 14px; margin-bottom: 8px; }
+.slider span:last-child { text-align: right; }
+.slider input { width: 100%; accent-color: var(--brand); }
+.fonts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.fontbtn { font: inherit; cursor: pointer; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); padding: 10px 6px; text-align: center; min-width: 0; }
+.fontbtn .s { display: block; font-size: 22px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fontbtn small { color: var(--muted); font-size: 12px; }
+.fontbtn.on { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--panel)); }
+.colors { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; }
+.colors label { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14.5px; }
+.colors input[type=color] { width: 48px; height: 40px; border: 1.5px solid var(--line); border-radius: 10px; padding: 2px; background: var(--panel); cursor: pointer; }
+.brandcard { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; border-radius: 18px; padding: 18px; background: var(--bp); color: var(--bt); margin-bottom: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
+.brandcard .logo { width: 96px; height: 96px; border-radius: 16px; background: #fff; display: grid; place-items: center; overflow: hidden; }
+.brandcard .logo img { width: 100%; height: 100%; object-fit: contain; }
+.brandcard .logo .ph { color: #888; font-size: 12px; font-family: var(--f-mono); text-align: center; padding: 6px; }
+.brandcard .bname { font-size: clamp(26px, 4vw, 38px); line-height: 1.05; font-weight: 800; overflow-wrap: anywhere; }
+.brandcard .bslogan { color: var(--ba); font-size: 17px; font-weight: 700; margin-top: 4px; overflow-wrap: anywhere; }
+.brandcard .bwords { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.brandcard .bwords span { font-size: 12px; font-family: var(--f-mono); border: 1.5px solid currentColor; border-radius: 999px; padding: 1px 8px; opacity: .85; }
+aside { position: sticky; top: 12px; display: grid; gap: 12px; }
+.dash { border: 1.5px solid var(--brand); border-radius: 18px; padding: 16px; background: linear-gradient(160deg, color-mix(in srgb, var(--brand) 14%, var(--panel)), var(--panel) 55%); }
+.dash dl { margin: 0; display: grid; gap: 10px; font-size: 14px; }
+.dash dt { font-family: var(--f-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.dash dd { margin: 0; overflow-wrap: anywhere; }
+.dash .empty { color: var(--muted); font-style: italic; }
+.dash .mini { display: inline-flex; gap: 4px; vertical-align: middle; margin-left: 6px; }
+.dash .mini i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line); display: inline-block; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 4px; text-align: center; }
+.stat b { display: block; font-family: var(--f-mono); font-size: 18px; }
+.stat span { font-size: 11.5px; color: var(--muted); }
+.pill { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--soft); }
+.pill.supported { background: var(--ok); color: #fff; }
+.pill.partly { background: var(--sun); color: #1b1300; }
+.pill.not { background: var(--rose); color: #fff; }
+.badges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.badge { text-align: center; border: 1.5px dashed var(--line); border-radius: 12px; padding: 8px 4px; font-size: 11.5px; color: var(--muted); }
+.badge .e { font-size: 22px; display: block; filter: grayscale(1); opacity: .45; }
+.badge.got { border-style: solid; border-color: var(--brand); color: var(--ink); }
+.badge.got .e { filter: none; opacity: 1; }
+.warnbox { border: 1.5px solid var(--rose); color: var(--rose); border-radius: 12px; padding: 10px 12px; font-size: 14px; background: color-mix(in srgb, var(--rose) 8%, var(--panel)); }
+.flash { font-size: 14px; margin: 8px 0 0; }
+.flash.ok { color: var(--ok); }
+.flash.warn { color: var(--sun); }
+.review dt { font-weight: 700; margin-top: 10px; }
+.review dd { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.review .rimg { display: block; max-width: min(100%, 460px); max-height: 340px; border: 1px solid #ccc; border-radius: 8px; margin-top: 4px; background: #fff; }
+.missing { color: var(--rose); }
+.bchart { border: 1.5px solid var(--line); border-radius: 12px; padding: 14px; margin: 12px 0; break-inside: avoid; }
+.bchart .t { font-weight: 700; font-size: 14.5px; margin-bottom: 10px; }
+.bchart .t small { font-weight: 400; color: var(--muted); }
+.brow { display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr) 96px; gap: 10px; align-items: center; font-size: 14px; margin-bottom: 8px; }
+.brow .lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brow .track { display: block; height: 28px; background: var(--soft); border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.brow .fill { display: block; height: 100%; width: 0; border-radius: 6px; transition: width .4s; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.brow .v { font-family: var(--f-mono); font-size: 13px; text-align: right; }
+.brow.win .lab { font-weight: 700; }
+.bchart .none { color: var(--muted); font-size: 14px; margin: 0; }
+@media (max-width: 620px) { .brow { grid-template-columns: minmax(0, 1fr) 84px; } .brow .track { grid-column: 1 / -1; grid-row: 2; } }
+.who { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; max-width: 520px; margin: 14px 0; }
+.print-only { display: none; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+@media (max-width: 940px) { .layout { grid-template-columns: minmax(0, 1fr); } aside { position: static; } .stages { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; } .formats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fonts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .grid2, .verdicts, .exs, .who { grid-template-columns: 1fr; } .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fonts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .slider { grid-template-columns: 1fr 1fr; } .slider input { grid-column: 1 / -1; grid-row: 2; } .brandcard { grid-template-columns: 64px minmax(0, 1fr); } .brandcard .logo { width: 64px; height: 64px; } }
+@media print {
+  :root { --bg: #fff; --panel: #fff; --soft: #f3f3f3; --ink: #111; --muted: #444; --line: #bbb; color-scheme: light; }
+  html, body { background: #fff !important; }
+  .tabs, .nav, .xp, .btn, .noprint, #station, aside { display: none !important; }
+  .layout { grid-template-columns: 1fr; }
+  #reviewPrint { display: block !important; border: 0; padding: 0; }
+  .print-only { display: block; }
+  .review dt { break-after: avoid; }
+  .review .rimg { break-inside: avoid; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div><h1>MVP and Brand <span>Lab</span></h1><p class="sub">Business Canvas Project · Topic 2.4 · Task 5</p></div>
+    <div class="xp" aria-live="polite">
+      <div class="row"><span>Lab progress</span><b id="xpText">0%</b></div>
+      <div class="bar"><i id="xpBar"></i></div>
+    </div>
+  </header>
+  <div class="layout">
+    <main>
+      <nav class="tabs" id="tabs" aria-label="Stations"></nav>
+      <section class="card" id="station"></section>
+      <section class="card" id="reviewPrint" hidden></section>
+    </main>
+    <aside>
+      <div class="warnbox" id="storeWarn" hidden>Your browser is out of room to save this lab. Remove a picture, or upload a smaller one, so the rest of your work keeps saving.</div>
+      <div class="dash" id="dash" aria-live="polite"></div>
+      <div class="card" style="padding:14px"><div class="eyebrow">Badges</div><div class="badges" id="badges"></div></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const KEY = "apbusMvpBrandLab";
+const STATIONS = [
+  { id: "mvp", name: "MVP 101", badge: "💡", part: "Product" },
+  { id: "build", name: "Build Your MVP", badge: "🛠️", part: "Product" },
+  { id: "vp", name: "Value Proposition", badge: "🎯", part: "Product" },
+  { id: "plan", name: "Fit Test Plan", badge: "🧪", part: "Product" },
+  { id: "results", name: "Fit Results", badge: "📈", part: "Product" },
+  { id: "brand", name: "Brand Basics", badge: "🧬", part: "Brand" },
+  { id: "kit", name: "Brand Kit", badge: "🎨", part: "Brand" },
+  { id: "btest", name: "Brand Test", badge: "🆎", part: "Brand" },
+  { id: "review", name: "Review and Submit", badge: "🏁", part: "Finish" },
+];
+const STAGES = [
+  ["Ideation", "Generate ideas through market research, R&D, and brainstorming."],
+  ["Validation", "Test the idea with potential customers, often with an MVP."],
+  ["Design", "Source materials, build prototypes, estimate costs, pick features."],
+  ["Messaging", "Build the marketing strategy, value proposition, and positioning."],
+  ["Production", "Build the product, set up the supply chain, match demand."],
+  ["Launch", "Take orders, distribute the product, market to the target segment."],
+];
+const FAMOUS = [
+  ["Dropbox", "Video demo", "Before the product was finished, the founder posted a short video showing how it would work. The sign-up waiting list jumped from about 5,000 to 75,000 people overnight."],
+  ["Zappos", "Fake-it-first store", "The founder photographed shoes at local stores and posted them online. When someone ordered, he bought the pair at the store and shipped it. The test: will people buy shoes online?"],
+  ["Airbnb", "Real, but tiny", "In 2007 the founders rented air mattresses on their apartment floor to visitors in town for a conference, using a simple website. Strangers paid, so the idea had value."],
+  ["Buffer", "Landing page", "The founder built a web page describing the app with a \"Plans and pricing\" button. Clicking it said the product wasn't ready yet and asked for an email. Enough people clicked to prove demand before any code was written."],
+];
+const G1 = [
+  { s: "A student bakes one batch of protein cookies and sells them at lunch to see if they sell out.", a: "MVP", why: "A small, real version that tests whether customers will actually buy." },
+  { s: "A team spends six months coding an app with 30 features before showing it to anyone.", a: "Not an MVP", why: "Too much built before any customer feedback. An MVP tests value first." },
+  { s: "A founder makes a clickable mockup in Google Slides and has 10 target customers try to \"order\" through it.", a: "MVP", why: "A virtual model is enough for customers to react to the core idea." },
+  { s: "A company orders 5,000 custom-printed T-shirts before anyone has seen the design.", a: "Not an MVP", why: "That's full production. Test the design with a few customers first." },
+  { s: "A startup builds a cardboard model of a backpack organizer and lets students try packing their bags with it.", a: "MVP", why: "A rough physical model tests the core function cheaply." },
+  { s: "A student asks friends \"Would you buy this?\" with nothing to show them.", a: "Not an MVP", why: "There's no product to react to, and people are bad at predicting what they'd buy." },
+];
+const G2 = [
+  { s: "Brainstorming 20 product ideas after reading industry reports", a: "Ideation" },
+  { s: "Showing an MVP to potential customers to see if demand exists", a: "Validation" },
+  { s: "Sourcing materials and estimating production costs for a prototype", a: "Design" },
+  { s: "Writing a value proposition and positioning the product against rivals", a: "Messaging" },
+  { s: "Setting up the supply chain and matching output to customer demand", a: "Production" },
+  { s: "Taking orders and shipping the final product to the target segment", a: "Launch" },
+];
+const G3 = [
+  { opts: ["SnackDash is the best snack company ever and everyone will love it.", "For student athletes who need fuel between school and practice, SnackDash delivers high-protein snacks to the locker room in 10 minutes, unlike the vending machine's chips and candy."], a: 1, why: "It names who it's for, the problem, and the alternative it beats. \"Everyone will love it\" names nobody." },
+  { opts: ["For busy parents of toddlers, TidyBox is a 15-minute toy-cleanup kit with labeled bins, unlike plain storage bins that don't make cleanup a game.", "TidyBox has great quality bins at a good price."], a: 0, why: "Specific customer, specific problem, specific advantage over an alternative. \"Great quality\" is vague." },
+  { opts: ["StudyBuddy is an app for students.", "For 9th graders who forget assignments, StudyBuddy sends one text a night listing what's due, unlike planners they stop opening after a week."], a: 1, why: "\"For students\" is too broad and says nothing about the problem or why it's better." },
+];
+const G4 = [
+  { s: "Value proposition: \"The fastest delivery on campus.\" Which brand style fits best?", opts: ["Speed lines, bold slanted letters, bright orange", "Soft pastels and a sleepy cat mascot", "Fancy gold script and a royal crest"], a: 0, why: "A brand built on quick delivery should convey movement or urgency." },
+  { s: "Mission: \"Affordable school supplies made from recycled materials.\" Which brand style fits best?", opts: ["Black and gold luxury look", "Earth tones with a leaf or recycling symbol", "Neon gaming style with flames"], a: 1, why: "The brand should reflect the mission's values: eco-friendly and practical." },
+  { s: "Value proposition: \"Premium handmade skincare for sensitive skin.\" Which brand style fits best?", opts: ["Loud cartoon letters and clashing colors", "A plain label with no name at all", "Calm, clean design with soft colors and a simple serif name"], a: 2, why: "Premium and gentle calls for a calm, high-quality look." },
+  { s: "Why might a shopper buy store-brand (generic) cereal instead of a famous brand?", opts: ["They care more about saving money than about the brand", "Generic products always taste better", "Famous brands aren't allowed in grocery stores"], a: 0, why: "Some customers prioritize the cost savings that come with generic goods over branding." },
+  { s: "Why do businesses trademark their brand name and logo?", opts: ["To lower their prices", "To protect their brand identity so competitors can't copy it", "To turn the product into a generic product"], a: 1, why: "A trademark legally protects the name, symbol, or design that identifies the brand." },
+];
+const FORMATS = [
+  ["Drawing", "✏️", "Sketch it with labels showing what each part does"],
+  ["Physical model", "📦", "Build it from cardboard, paper, or materials you have"],
+  ["Virtual mockup", "💻", "Slides, Canva, a website, or app screens"],
+  ["Video demo", "🎬", "Film a short video that shows how it works"],
+];
+const SIGNALS = ["Signs up or pre-orders", "Chooses it over what they use now", "Would pay a test price", "Rates it 4 or 5 out of 5", "Asks when they can get it"];
+const METHODS = {
+  Interview: "One-on-one: show your MVP, watch them use it, and ask follow-up questions.",
+  "Focus group": "A small group reacts to your MVP together and builds on each other's ideas.",
+  "A/B test": "Show your MVP (A) and an alternative (B) to similar people and count which gets the better real response.",
+};
+const FONTS = {
+  Bold: ["'Bricolage Grotesque', system-ui, sans-serif", "modern, confident"],
+  Clean: ["'Inter Tight', system-ui, sans-serif", "simple, friendly"],
+  Classic: ["'Fraunces', Georgia, serif", "trusted, premium"],
+  Handmade: ["'Caveat', 'Comic Sans MS', cursive", "personal, crafty"],
+  Techy: ["'JetBrains Mono', Consolas, monospace", "digital, precise"],
+};
+const PERS = [["fun", "Playful", "Serious"], ["price", "Budget", "Premium"], ["era", "Classic", "Modern"], ["energy", "Calm", "Energetic"]];
+
+const blank = () => ({
+  station: 0, g1: {}, g2: {}, g3: {}, g4: {}, mvpQ: "",
+  product: "", customer: "", problem: "", features: [{ t: "", must: true }, { t: "", must: false }, { t: "", must: false }], format: "", mvpDesc: "", mvpLink: "", leftOut: "",
+  rivals: [], vpWho: "", vpFor: "", vpProblem: "", vpBenefit: "", vpAlt: "", vpBetter: "", vpFinal: "",
+  fitHyp: "", signal: "", signalDetail: "", thYes: "", thN: "", thWhy: "", method: "", matchWho: "", show: "", fq: ["", "", ""], abA: "", abB: "", abDiff: "", abMeasure: "",
+  rN: "", rYes: "", rNotes: "", rQuotes: "", ab: { aN: "", aYes: "", bN: "", bYes: "" }, fitVerdict: "", fitEvidence: "", fitProfit: "", revisions: "",
+  mission: "", vision: "", words: ["", "", ""], pers: { fun: 50, price: 50, era: 50, energy: 50 },
+  bName: "", slogan: "", c1: "#d2541f", c2: "#fff3c4", font: "", logoDesc: "", align1: "", align2: "", align3: "", tm: "",
+  bHyp: "", bElement: "", bA: "", bB: "", bt: { a: "", b: "", neither: "" }, bMatch: "", bNotes: "", bVerdict: "", bDecision: "",
+  img: {}, name: "", period: "",
+});
+let S = load() || blank();
+function load() {
+  try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); if (!v) return null; const b = blank(); return Object.assign(b, v, { pers: Object.assign(b.pers, v.pers || {}), ab: Object.assign(b.ab, v.ab || {}), bt: Object.assign(b.bt, v.bt || {}), img: v.img || {} }); }
+  catch (e) { return null; }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); $("storeWarn").hidden = true; return true; }
+  catch (e) { $("storeWarn").hidden = false; return false; }
+}
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const has = (v) => String(v ?? "").trim().length > 0;
+const filled = (...k) => k.every((x) => has(S[x]));
+const num = (v) => { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : NaN; };
+const pct = (a, n) => (num(n) > 0 && num(a) >= 0 ? (num(a) / num(n)) * 100 : NaN);
+const f1 = (p) => (isFinite(p) ? (Math.round(p * 10) / 10) + "%" : "–");
+const hex = (c) => (/^#[0-9a-f]{6}$/i.test(c || "") ? c : "#888888");
+const safeImg = (u) => (typeof u === "string" && /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(u) ? u : "");
+const answered = (g, list) => list.every((_, i) => g[i] !== undefined);
+const score = (g, list, key = "a") => list.filter((q, i) => g[i] !== undefined && String(g[i]) === String(q[key])).length;
+const totalScore = () => score(S.g1, G1) + score(S.g2, G2) + score(S.g3, G3) + score(S.g4, G4);
+const totalQs = G1.length + G2.length + G3.length + G4.length;
+const musts = () => S.features.filter((f) => has(f.t) && f.must);
+const words = () => S.words.filter(has);
+const thPct = () => pct(S.thYes, S.thN);
+const isAB = () => S.method === "A/B test";
+const fitRate = () => (isAB() ? pct(S.ab.aYes, S.ab.aN) : pct(S.rYes, S.rN));
+const btTotal = () => [S.bt.a, S.bt.b, S.bt.neither].map(num).filter(isFinite).reduce((x, y) => x + y, 0);
+const VERDICT = { supported: "Supported", partly: "Partly supported", not: "Not supported" };
+
+function biasCheck(text) {
+  const t = String(text || "").trim().toLowerCase();
+  if (!t) return { level: "", msg: "" };
+  const leading = [/\b(don'?t|doesn'?t|wouldn'?t|isn'?t|aren'?t|won'?t|shouldn'?t)\s+you\b/, /\bwouldn'?t it\b/, /\bisn'?t it\b/, /\b(love|amazing|awesome|best|terrible|annoying|great idea|obviously|so much better)\b/, /\bagree\b/];
+  if (leading.some((r) => r.test(t))) return { level: "bad", msg: "Leading: this nudges people toward the answer you want. Use neutral wording." };
+  if (/\b(would|will) you (buy|pay|use|purchase)\b/.test(t)) return { level: "warn", msg: "People are bad at predicting what they'd buy. Watch what they do with your MVP, or have them choose between real options." };
+  if (/^(do|does|did|is|are|was|were|would|will|can|could|have|has|should)\b/.test(t)) return { level: "warn", msg: "Yes/no question. Fine for counting, but pair it with one that asks how, what, or why." };
+  return { level: "ok", msg: "Neutral and useful." };
+}
+const okQ = (t) => t.trim().length > 8 && biasCheck(t).level !== "bad";
+const flagIcon = (l) => (l === "ok" ? "✅ " : l === "warn" ? "⚠️ " : l === "bad" ? "🚩 " : "");
+
+function vpChecks() {
+  const out = [], fin = S.vpFinal.trim();
+  out.push(has(S.vpFor) && !/\b(everyone|everybody|anyone|all people|people in general)\b/i.test(S.vpFor) ? ["ok", "Names a specific customer"] : ["bad", "Name a specific customer, not \"everyone\""]);
+  out.push(has(S.vpProblem) ? ["ok", "Names the problem or need"] : ["bad", "Add the problem it solves"]);
+  out.push(has(S.vpAlt) ? ["ok", "Names a competitor or alternative"] : ["bad", "Name what customers use now (a rival or alternative)"]);
+  if (fin) {
+    out.push(/\b(best|amazing|awesome|perfect|incredible|ever)\b/i.test(fin) ? ["warn", "Swap hype words (best, amazing) for a specific benefit you can prove"] : ["ok", "No empty hype words"]);
+    const n = fin.split(/\s+/).length;
+    out.push(n > 60 ? ["warn", `It's ${n} words. Aim for 1–2 sentences.`] : n < 12 ? ["warn", "Too short to answer all four questions"] : ["ok", "Good length"]);
+  } else out.push(["bad", "Write your final value proposition"]);
+  return out;
+}
+function contrast(a, b) {
+  const L = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const x = L(hex(a)), y = L(hex(b)); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+const textOn = (bg) => (contrast(bg, "#ffffff") >= contrast(bg, "#111111") ? "#ffffff" : "#111111");
+
+function planDone() {
+  const base = filled("fitHyp", "signal", "method", "matchWho", "thWhy") && num(S.thN) > 0 && num(S.thYes) >= 0 && num(S.thYes) <= num(S.thN);
+  if (!base) return false;
+  return isAB() ? filled("abA", "abB", "abDiff", "abMeasure") : has(S.show) && S.fq.filter(okQ).length >= 3 && S.fq.every((t) => !t.trim() || biasCheck(t).level !== "bad");
+}
+function resultsDone() {
+  const data = isAB() ? num(S.ab.aN) > 0 && num(S.ab.bN) > 0 && has(S.ab.aYes) && has(S.ab.bYes) : num(S.rN) > 0 && has(S.rYes) && num(S.rYes) <= num(S.rN);
+  return !!S.method && data && filled("rNotes", "fitVerdict", "fitEvidence", "fitProfit", "revisions");
+}
+function done(i) {
+  switch (STATIONS[i].id) {
+    case "mvp": return answered(S.g1, G1) && answered(S.g2, G2) && filled("mvpQ");
+    case "build": return filled("product", "customer", "problem", "format", "mvpDesc", "leftOut") && musts().length >= 1 && (S.format === "Video demo" ? has(S.mvpLink) : !!safeImg(S.img.mvp) || has(S.mvpLink));
+    case "vp": return answered(S.g3, G3) && filled("vpWho", "vpFor", "vpProblem", "vpBenefit", "vpAlt", "vpBetter", "vpFinal") && !vpChecks().some(([l]) => l === "bad");
+    case "plan": return planDone();
+    case "results": return resultsDone();
+    case "brand": return answered(S.g4, G4) && filled("mission", "vision") && words().length >= 3;
+    case "kit": return filled("bName", "slogan", "font", "logoDesc", "align1", "align2", "align3");
+    case "btest": return filled("bHyp", "bElement", "bA", "bB", "bVerdict", "bDecision") && btTotal() > 0 && has(S.bt.a) && has(S.bt.b);
+    case "review": return STATIONS.slice(0, -1).every((_, k) => done(k)) && filled("name");
+  }
+}
+
+/* ---------- sidebar ---------- */
+function renderSide() {
+  const v = S.fitVerdict ? `<span class="pill ${S.fitVerdict}">${VERDICT[S.fitVerdict]}</span>` : '<span class="empty">not tested yet</span>';
+  const brand = has(S.bName) ? `${esc(S.bName)}<span class="mini"><i style="background:${hex(S.c1)}"></i><i style="background:${hex(S.c2)}"></i></span>` : '<span class="empty">not named yet</span>';
+  const r = fitRate();
+  $("dash").innerHTML = `<div class="eyebrow">Launch dashboard</div><dl>
+    <div><dt>Product</dt><dd>${has(S.product) ? esc(S.product) : '<span class="empty">not set</span>'}</dd></div>
+    <div><dt>MVP</dt><dd>${S.format ? esc(S.format) + (musts().length ? ` · ${musts().length} must-have feature${musts().length > 1 ? "s" : ""}` : "") : '<span class="empty">not built yet</span>'}</dd></div>
+    <div><dt>Product-market fit</dt><dd>${v}</dd></div>
+    <div><dt>Brand</dt><dd>${brand}</dd></div></dl>
+    <div class="stats"><div class="stat"><b>${totalScore()}/${totalQs}</b><span>concept checks</span></div><div class="stat"><b>${f1(r)}</b><span>fit signal</span></div><div class="stat"><b>${isFinite(thPct()) ? f1(thPct()) : "–"}</b><span>your target</span></div></div>`;
+  $("badges").innerHTML = STATIONS.map((s, i) => `<div class="badge${done(i) ? " got" : ""}"><span class="e" aria-hidden="true">${s.badge}</span>${esc(s.name)}</div>`).join("");
+  const p = Math.round((STATIONS.filter((_, i) => done(i)).length / STATIONS.length) * 100);
+  $("xpText").textContent = p + "%"; $("xpBar").style.width = p + "%";
+  $("tabs").querySelectorAll(".tab").forEach((b) => { const i = +b.dataset.i; b.classList.toggle("done", !!done(i)); b.querySelector(".n").textContent = done(i) ? "✓" : i + 1; });
+}
+function renderTabs() {
+  const btn = (s, i) => `<button class="tab${i === S.station ? " on" : ""}${done(i) ? " done" : ""}" data-i="${i}" aria-current="${i === S.station ? "step" : "false"}"><span class="n">${done(i) ? "✓" : i + 1}</span>${esc(s.name)}</button>`;
+  const group = (label) => `<div class="tabgroup"><span class="lbl">${label}</span>${STATIONS.map((s, i) => (s.part === label ? btn(s, i) : "")).join("")}</div>`;
+  $("tabs").innerHTML = group("Product") + group("Brand") + group("Finish");
+  $("tabs").querySelectorAll(".tab").forEach((b) => (b.onclick = () => go(+b.dataset.i)));
+}
+function go(i) { S.station = Math.max(0, Math.min(STATIONS.length - 1, i)); save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+
+/* ---------- field helpers: data-p = dotted path into S ---------- */
+const val = (path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), S);
+const area = (k, label, hint = "", rows = 3) => `<label class="f">${label}${hint ? ` <small>${hint}</small>` : ""}<textarea data-p="${k}" rows="${rows}">${esc(val(k))}</textarea></label>`;
+const text = (k, label, hint = "", extra = "") => `<label class="f">${label}${hint ? ` <small>${hint}</small>` : ""}<input type="text" data-p="${k}" value="${esc(val(k))}" ${extra}></label>`;
+const small = (k, aria) => `<input type="text" inputmode="numeric" data-p="${k}" value="${esc(val(k))}" aria-label="${aria}">`;
+const tip = (h, body, cls = "") => `<div class="tip ${cls}"><b class="h">${h}</b>${body}</div>`;
+const nav = () => `<div class="nav"><button class="btn ghost" id="prevBtn" ${S.station === 0 ? "disabled" : ""}>← Back</button><button class="btn" id="nextBtn">${S.station === STATIONS.length - 2 ? "Review my lab →" : "Next station →"}</button></div>`;
+const chip = (path, v, label = v) => `<button class="chip${val(path) === v ? " on" : ""}" data-set="${path}" data-val="${esc(v)}">${esc(label)}</button>`;
+const verdicts = (path) => `<div class="verdicts">${[["supported", "✅ Supported"], ["partly", "🤔 Partly supported"], ["not", "❌ Not supported"]].map(([v, l]) => `<button class="verdict${val(path) === v ? " on" : ""}" data-set="${path}" data-val="${v}">${l}</button>`).join("")}</div>`;
+const importBtn = (what) => `<div class="data noprint"><span class="h">Bring in your earlier work</span><p style="margin:0 0 8px;font-size:14.5px">If you did the ${what} in this browser, pull your answers in. Only empty boxes get filled.</p><button class="btn small" id="importBtn">Import my earlier work</button><p class="flash" id="importMsg" hidden></p></div>`;
+
+function pickGame(g, list, i, opts, answerOf) {
+  const pick = S[g][i], a = answerOf(list[i]);
+  return `<div class="chips" style="margin:0">${opts.map((c, k) => { const v = typeof c === "string" ? c : k; const label = typeof c === "string" ? c : c.label;
+    return `<button class="chip choice${pick !== undefined ? (String(v) === String(a) ? " right" : String(v) === String(pick) ? " wrong" : "") : ""}" data-game="${g}" data-i="${i}" data-val="${esc(v)}" ${pick !== undefined ? "disabled" : ""}>${esc(label)}</button>`; }).join("")}</div>`;
+}
+const fb = (g, list, i, a, why) => (S[g][i] !== undefined ? `<div class="fb ${String(S[g][i]) === String(a) ? "ok" : "no"}">${String(S[g][i]) === String(a) ? "Correct. " : "Not quite. "}${esc(why)}</div>` : "");
+
+/* ---------- picture slots: students upload a photo or screenshot ---------- */
+function imgSlot(key, label, hint) {
+  const src = safeImg(S.img[key]);
+  return `<div class="slot"><span class="lbl2">${label}${hint ? ` <small>${hint}</small>` : ""}</span>
+    <label class="upload">${src ? "Choose a different picture" : "Choose a photo or screenshot (JPG or PNG)"}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-upload="${key}"></label>
+    ${src ? `<img class="preview" src="${src}" alt="Your ${esc(label)}"><button class="btn ghost small" data-imgclear="${key}">Remove picture</button>` : ""}
+    <p class="flash warn" data-upwarn="${key}" hidden></p></div>`;
+}
+function storeImg(key, url) { if (url) S.img[key] = url; else delete S.img[key]; save(); renderSide(); }
+function handleUpload(input) {
+  const key = input.dataset.upload, f = input.files[0], warn = document.querySelector(`[data-upwarn="${key}"]`);
+  const fail = (m) => { warn.hidden = false; warn.textContent = m; };
+  if (!f) return;
+  if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) return fail("That file type won't work. Use a JPG or PNG. (iPhone HEIC photos: take a screenshot of the photo and upload that.)");
+  const fr = new FileReader();
+  fr.onload = () => { const im = new Image();
+    im.onload = () => { const max = 1000, r = Math.min(1, max / Math.max(im.width, im.height)), cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(im.width * r)); cv.height = Math.max(1, Math.round(im.height * r));
+      const x = cv.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height);
+      storeImg(key, cv.toDataURL("image/jpeg", 0.82)); render(); };
+    im.onerror = () => fail("Couldn't read that picture. Try a screenshot or a JPG.");
+    im.src = fr.result; };
+  fr.readAsDataURL(f);
+}
+
+/* ---------- brand card ---------- */
+function brandCard() {
+  const p = hex(S.c1), a = hex(S.c2), logo = safeImg(S.img.logo), font = (FONTS[S.font] || FONTS.Bold)[0];
+  return `<div class="brandcard" style="--bp:${p};--ba:${a};--bt:${textOn(p)}">
+    <div class="logo">${logo ? `<img src="${logo}" alt="Logo">` : '<span class="ph">your logo</span>'}</div>
+    <div><div class="bname" style="font-family:${font}">${has(S.bName) ? esc(S.bName) : "Brand name"}</div>
+    <div class="bslogan">${has(S.slogan) ? esc(S.slogan) : "Your slogan goes here"}</div>
+    ${words().length ? `<div class="bwords">${words().map((w) => `<span>${esc(w)}</span>`).join("")}</div>` : ""}</div></div>`;
+}
+const brandCardFlag = () => { const c = contrast(S.c1, S.c2); return c < 3 ? `<p class="flag bad" id="cflag">🚩 Your slogan color is hard to read on your main color (contrast ${c.toFixed(1)} : 1). Pick colors that stand apart more.</p>` : `<p class="flag ok" id="cflag">✅ Your colors are easy to read together (contrast ${c.toFixed(1)} : 1).</p>`; };
+
+/* ---------- import from the earlier labs (same website, same browser) ---------- */
+function readKey(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+function importEarlier() {
+  const mrl = readKey("apbusMarketResearchLab2"), cl = readKey("apbusCustomerLab"), mb = readKey("missionBuilder"), got = [];
+  const fill = (k, v, label) => { if (!has(S[k]) && has(v)) { S[k] = String(v).trim(); if (!got.includes(label)) got.push(label); } };
+  if (mrl) { fill("product", mrl.product, "product"); fill("customer", mrl.customer, "target customer");
+    if (has(mrl.feature) && !S.features.some((f) => has(f.t))) { S.features[0] = { t: mrl.feature, must: true }; got.push("tested feature"); }
+    const rv = (mrl.rivals || []).map((r) => r && r.name).filter(has); if (rv.length && !S.rivals.length) { S.rivals = rv; got.push(`${rv.length} competitors`); } }
+  if (cl) { fill("product", cl.product, "product"); fill("problem", cl.problem, "problem"); fill("customer", cl.primary, "target customer"); }
+  if (mb) { fill("mission", mb.missionFinal, "mission"); fill("vision", mb.visionFinal, "vision"); fill("vpWho", mb.biz, "business name"); }
+  fill("vpFor", S.customer, "target customer"); fill("vpProblem", S.problem, "problem"); if (S.rivals.length) fill("vpAlt", S.rivals[0], "main alternative");
+  save(); render();
+  const m = $("importMsg"); if (m) { m.hidden = false; m.className = "flash " + (got.length ? "ok" : "warn"); m.textContent = got.length ? `Imported: ${got.join(", ")}. Check it and edit anything that changed.` : "Nothing new to import from this browser. Type your answers in."; }
+}
+
+/* ---------- stations ---------- */
+const VIEWS = {
+  mvp: () => `<div class="eyebrow">Product · Station 1</div><h2>MVP 101</h2>
+    <p class="lead">Before a business spends big money building a product, it builds the smallest version that can answer one question: <b>will customers actually want this?</b></p>
+    ${tip("Key terms", "<b>Minimum viable product (MVP):</b> a simple version of a product with just enough features to test whether customers see value in it.<br><b>Product-market fit:</b> when customer demand for a product is sufficient to generate a profit. An MVP is how marketers check for it.", "def")}
+    <h3>Where the MVP fits: six stages of product development</h3>
+    <div class="stages">${STAGES.map(([n, d], i) => `<div class="stage${i === 1 ? " here" : i === 3 ? " msg" : ""}"><b>${n}</b>${d}</div>`).join("")}</div>
+    <p style="font-size:14.5px">This lab covers <b>Validation</b> (your MVP and product-market fit test) and part of <b>Messaging</b> (your value proposition and brand).</p>
+    <h3>Famous MVPs</h3>
+    <div class="exs">${FAMOUS.map(([n, t, d]) => `<div class="ex"><span class="t">${t}</span><b>${n}</b>${d}</div>`).join("")}</div>
+    <h3>Concept check 1: MVP or not?</h3>
+    ${G1.map((q, i) => `<div class="game"><div class="scn">${i + 1}. ${esc(q.s)}</div>${pickGame("g1", G1, i, ["MVP", "Not an MVP"], (x) => x.a)}${fb("g1", G1, i, q.a, q.why)}</div>`).join("")}
+    <h3>Concept check 2: name the stage</h3>
+    ${G2.map((q, i) => `<div class="game"><div class="scn">${i + 1}. ${esc(q.s)}</div>${pickGame("g2", G2, i, STAGES.map((s) => s[0]), (x) => x.a)}${fb("g2", G2, i, q.a, `This is the ${q.a.toLowerCase()} stage.`)}</div>`).join("")}
+    <p><b>Score: ${score(S.g1, G1) + score(S.g2, G2)} / ${G1.length + G2.length}</b></p>
+    ${area("mvpQ", "In your own words: what is the one question your MVP needs to answer about your product?", "e.g., \"Will student athletes pay $3 for a protein snack delivered to the locker room?\"", 2)}
+    ${tip("AP Exam connection", "Know the six stages in order: <b>ideation → validation → design → messaging → production → launch</b>. A question may describe an activity (like testing an MVP with customers) and ask which stage it belongs to.", "ap")}${nav()}`,
+
+  build: () => `<div class="eyebrow">Product · Station 2</div><h2>Build Your MVP</h2>
+    <p class="lead">Your MVP should be <b>minimum</b> (only the core features) but still <b>viable</b> (good enough that a customer can see the value). Plan it here, make it, then add a picture.</p>
+    ${importBtn("Customer Lab, Market Research Lab, or Mission Builder")}
+    <div class="grid2">${text("product", "Your product")}${text("customer", "Your target customer", "from your customer profile")}</div>
+    ${area("problem", "What problem does your product solve for that customer?", "", 2)}
+    <h3>Feature cut</h3>
+    <p style="font-size:14.5px">List the features you've imagined, then mark which are <b>must-haves</b> for the MVP. Everything else waits for later. Most MVPs keep only 1 to 3 must-haves.${has(S.features[0] && S.features[0].t) ? "" : " Your tested feature from the Market Research Lab is a good place to start."}</p>
+    ${S.features.map((f, i) => `<div class="feat"><input type="text" data-p="features.${i}.t" value="${esc(f.t)}" aria-label="Feature ${i + 1}" placeholder="Feature ${i + 1}"><button class="mustbtn${f.must ? " on" : ""}" data-must="${i}" aria-pressed="${f.must}">${f.must ? "✓ Must-have" : "Later"}</button></div>`).join("")}
+    <button class="btn ghost small" id="addFeat">+ Add a feature</button>
+    <p class="flag ${musts().length > 3 ? "warn" : musts().length ? "ok" : "bad"}" id="mustFlag" style="margin-top:8px">${mustMsg()}</p>
+    <h3>Pick your MVP format</h3>
+    <div class="formats">${FORMATS.map(([n, ic, d]) => `<button class="fmt${S.format === n ? " on" : ""}" data-set="format" data-val="${n}"><span class="mi" aria-hidden="true">${ic}</span><b>${n}</b><span>${d}</span></button>`).join("")}</div>
+    ${area("mvpDesc", "Describe your MVP: what will a customer see, hold, or try?", "walk through how someone would use it, step by step", 3)}
+    ${imgSlot("mvp", "Picture of your MVP", S.format === "Physical model" ? "upload a photo of your model" : S.format === "Virtual mockup" ? "upload a screenshot of your mockup" : S.format === "Video demo" ? "optional for a video: a screenshot from it" : "upload a photo of your drawing, or paste a link below")}
+    ${text("mvpLink", S.format === "Video demo" ? "Link to your video (required)" : "Link to your MVP (needed if you don't upload a picture)", "a Google Drive, YouTube, slides, or Canva link. Set sharing so your teacher can view it")}
+    ${area("leftOut", "What did you leave out on purpose, and why?", "this shows you understand the \"minimum\" in MVP", 2)}${nav()}`,
+
+  vp: () => `<div class="eyebrow">Product · Station 3</div><h2>Value Proposition</h2>
+    <p class="lead">A <b>value proposition</b> explains who your product serves, what problem or need it addresses, and why it's better than the alternatives, based on your market research.</p>
+    <h3>Concept check: which is stronger?</h3>
+    ${G3.map((q, i) => { const pick = S.g3[i]; return `<div class="game"><div class="scn">Pair ${i + 1}</div>${q.opts.map((o, k) => `<button class="vp-opt${pick !== undefined ? (k === q.a ? " right" : k === pick ? " wrong" : "") : ""}" data-game="g3" data-i="${i}" data-val="${k}" ${pick !== undefined ? "disabled" : ""}>${esc(o)}</button>`).join("")}${fb("g3", G3, i, q.a, q.why)}</div>`; }).join("")}
+    <h3>Answer the four questions</h3>
+    <div class="grid2">${text("vpWho", "1. Who are you?", "your company name (or your name)")}${text("vpFor", "2. Who is the product for?", "your target customer, specifically")}</div>
+    ${text("vpProblem", "3. What problem does it solve?", "write it so it fits after \"who…\", e.g., \"need a quick snack before practice\"")}
+    ${text("vpBenefit", "The main benefit", "what it does for them, e.g., \"delivers a protein snack to the locker room in 10 minutes\"")}
+    ${S.rivals.length ? `<p style="font-size:14px;margin-bottom:6px"><b>Your competitors from the Market Research Lab:</b> ${S.rivals.map(esc).join(" · ")}</p>` : ""}
+    <div class="grid2">${text("vpAlt", "Main competitor or alternative", "what they use now")}${text("vpBetter", "4. Why is yours better than that option?", "faster, cheaper, healthier, easier…")}</div>
+    <div class="lbl2">Builder preview</div>
+    <div class="vpout" id="vpPreview">${vpBuilt()}</div>
+    <button class="btn ghost small" id="useBuilder" style="margin-bottom:12px">Copy the builder version into my final draft</button>
+    ${area("vpFinal", "My final value proposition (1–2 sentences)", "edit it so it sounds natural", 3)}
+    <ul class="checks" id="vpChecks">${vpChecks().map(([l, m]) => `<li class="flag ${l}">${flagIcon(l)}${esc(m)}</li>`).join("")}</ul>
+    ${tip("AP Exam connection", "If asked what a value proposition explains, name all three parts: <b>who the product serves, what problem or need it addresses, and how it is superior to alternatives</b>, based on market research insights.", "ap")}${nav()}`,
+
+  plan: () => `<div class="eyebrow">Product · Station 4</div><h2>Fit Test Plan</h2>
+    <p class="lead">Now test your MVP with real target customers. Use the same hypothesis-testing steps as before: <b>hypothesis → test → evidence → decision</b>.</p>
+    ${tip("Product-market fit", "Product-market fit happens when customer demand is strong enough to generate a profit. Your test can't prove profit, but it can show whether enough of the right people see real value.", "def")}
+    ${area("fitHyp", "Your product-market fit hypothesis", "If [target customers] try [my MVP], then at least [__ of __] will [show value: sign up, choose it, pay a test price…]", 2)}
+    <span class="lbl2">What counts as "seeing value"? <small>pick the action you'll count</small></span>
+    <div class="chips">${SIGNALS.map((s) => chip("signal", s)).join("")}</div>
+    ${text("signalDetail", "Describe it exactly (optional)", "e.g., \"puts their name on the pre-order list at $3\"")}
+    <div class="inline">Success means at least ${small("thYes", "Number who must show value")} out of ${small("thN", "Number of people you'll test")} people <span id="thOut" style="font-family:var(--f-mono);color:var(--muted)">${isFinite(thPct()) ? `= ${f1(thPct())}` : ""}</span></div>
+    <p class="flag ${num(S.thYes) > num(S.thN) ? "bad" : ""}" id="thFlag">${num(S.thYes) > num(S.thN) ? "🚩 The first number can't be bigger than the second." : ""}</p>
+    ${area("thWhy", "Why is that the right bar for your business?", "set it BEFORE you test. Would that much interest be enough demand to make a profit?", 2)}
+    <span class="lbl2">How will you test it?</span>
+    <div class="formats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${Object.entries(METHODS).map(([m, d]) => `<button class="fmt${S.method === m ? " on" : ""}" data-set="method" data-val="${m}"><b>${m}</b><span>${d}</span></button>`).join("")}</div>
+    ${text("matchWho", "Who will you test with, and how do they match your target customer?", has(S.customer) ? `your target: ${esc(S.customer)}` : "")}
+    ${!S.method ? "" : isAB() ? `<h3>A/B test design</h3>
+      <div class="grid2">${area("abA", "Version A: your MVP", "", 2)}${area("abB", "Version B: the alternative", "a competitor's product, what they use now, or a different version", 2)}</div>
+      ${text("abDiff", "The ONE thing that's different between A and B")}
+      ${text("abMeasure", "What response will you count?", "pre-order sign-ups, taste-test picks, QR scans…")}`
+    : `<h3>${esc(S.method)} plan</h3>
+      ${area("show", "How will you show your MVP?", "hand it to them, demo it, play the video, let them click through it", 2)}
+      ${tip("Watch, then ask", "Let them try the MVP before you explain it. Then ask neutral questions: \"Walk me through what you'd use this for.\" · \"What was confusing?\" · \"What would you use instead?\"")}
+      <span class="lbl2">Your questions (at least 3)</span>
+      ${S.fq.map((q, i) => { const b = biasCheck(q); return `<div class="q"><input type="text" data-p="fq.${i}" data-bias="fq.${i}" value="${esc(q)}" aria-label="Question ${i + 1}" placeholder="Question ${i + 1}"><span class="flag ${b.level}" data-flag="fq.${i}">${flagIcon(b.level)}${esc(b.msg)}</span></div>`; }).join("")}
+      <button class="btn ghost small" id="addQ">+ Add a question</button>`}${nav()}`,
+
+  results: () => { if (!S.method) return `<div class="eyebrow">Product · Station 5</div><h2>Choose a test method first</h2><p class="lead">This page builds itself around your test. Go back to <b>Fit Test Plan</b> and pick interview, focus group, or A/B test.</p><div class="nav"><button class="btn" id="toPlan">← Fit Test Plan</button></div>`;
+    return `<div class="eyebrow">Product · Station 5 · ${esc(S.method)}</div><h2>Fit Results</h2>
+    <p class="lead">Record what really happened, not what you hoped would happen. Lukewarm and negative reactions are valuable data.</p>
+    ${isAB() ? `<div class="scroll"><table class="tbl"><thead><tr><th>Version</th><th>People who saw it</th><th>People who responded${has(S.abMeasure) ? ` (${esc(S.abMeasure)})` : ""}</th><th>Rate</th></tr></thead><tbody>
+      <tr><td><b>A</b> (MVP)</td><td>${small("ab.aN", "Version A total")}</td><td>${small("ab.aYes", "Version A responses")}</td><td id="rA">${f1(pct(S.ab.aYes, S.ab.aN))}</td></tr>
+      <tr><td><b>B</b></td><td>${small("ab.bN", "Version B total")}</td><td>${small("ab.bYes", "Version B responses")}</td><td id="rB">${f1(pct(S.ab.bYes, S.ab.bN))}</td></tr></tbody></table></div><p id="abWin" style="margin-top:8px;font-weight:700">${abWinner()}</p>`
+    : `<div class="inline">I tested my MVP with ${small("rN", "Number of people tested")} people, and ${small("rYes", "Number who showed value")} of them <span>${has(S.signal) ? esc(S.signal.toLowerCase()) : "showed value"}</span>.</div>`}
+    <div id="meter">${meter()}</div>
+    ${area("rNotes", "What did people do and say?", "reactions, what they used first, where they got confused, what they compared it to", 4)}
+    ${area("rQuotes", "Best direct quotes (optional)", "word for word", 2)}
+    <h3>Verdict: was your fit hypothesis supported?</h3>
+    <p style="font-size:14.5px"><b>${has(S.fitHyp) ? esc(S.fitHyp) : "(write your hypothesis on the Fit Test Plan)"}</b></p>
+    ${verdicts("fitVerdict")}
+    ${area("fitEvidence", "What evidence led to your verdict?", "cite your numbers and at least one specific reaction", 3)}
+    ${area("fitProfit", "Assessment of product-market fit: is there enough demand to make a profit? What else would you need to know?", "think about how many target customers exist and what they'd pay", 3)}
+    ${area("revisions", "Revision plan: what will you keep, change, or drop in your MVP because of this test?", "name the evidence behind each change", 3)}
+    ${tip("AP Exam connection", "A strong hypothesis-testing answer names <b>the hypothesis, how it was tested, a specific result, and the decision it led to</b>. \"People liked it\" isn't evidence; \"9 of 15 put their name on the pre-order list (60%, above our 50% target)\" is.", "ap")}${nav()}`; },
+
+  brand: () => `<div class="eyebrow">Brand · Station 6</div><h2>Brand Basics</h2>
+    <p class="lead">Your MVP shows what the product does. Your brand shows who you are.</p>
+    ${tip("Key terms", "<b>Branding</b> is developing an identity for a business or product to set it apart from competitors, raise customer awareness, and build loyalty.<br><b>Brand identity</b> can be a name, idea, term, symbol, design, or a combination, and businesses often protect it with a <b>trademark</b>.<br>Some customers skip brands for <b>generic</b> products because they care more about cost savings.", "def")}
+    ${tip("Brands come from the vision and value proposition", "A business whose value proposition is quick delivery might use a brand identity that conveys movement or urgency. Your brand should appeal to your target customer and match what you promise.")}
+    <h3>Concept check: brand fit</h3>
+    ${G4.map((q, i) => `<div class="game"><div class="scn">${i + 1}. ${esc(q.s)}</div>${pickGame("g4", G4, i, q.opts.map((o, k) => ({ label: o })), (x) => x.a)}${fb("g4", G4, i, q.a, q.why)}</div>`).join("")}
+    <h3>Your foundation</h3>
+    ${importBtn("Mission Builder")}
+    ${area("mission", "Your mission statement", "from Part 1", 2)}${area("vision", "Your vision statement", "from Part 1", 2)}
+    ${has(S.vpFinal) ? `<div class="data"><span class="h">Your value proposition</span>${esc(S.vpFinal)}</div>` : ""}
+    <h3>Brand personality</h3>
+    <p style="font-size:14.5px">Slide each one to where your brand belongs for your target customer.</p>
+    ${PERS.map(([k, l, r]) => `<div class="slider"><span>${l}</span><input type="range" min="0" max="100" value="${+S.pers[k] || 50}" data-p="pers.${k}" aria-label="${l} to ${r}"><span>${r}</span></div>`).join("")}
+    <span class="lbl2" style="margin-top:12px">Three words customers should think of when they see your brand</span>
+    <div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))">${S.words.map((w, i) => `<input type="text" data-p="words.${i}" value="${esc(w)}" aria-label="Brand word ${i + 1}" placeholder="Word ${i + 1}">`).join("")}</div>${nav()}`,
+
+  kit: () => `<div class="eyebrow">Brand · Station 7</div><h2>Brand Kit</h2>
+    <p class="lead">Build the pieces of your brand identity. The preview updates as you go.</p>
+    <div id="cardWrap">${brandCard()}</div>${brandCardFlag()}
+    <div class="grid2">${text("bName", "Brand name", "", 'maxlength="40"')}${text("slogan", "Slogan", "short and memorable", 'maxlength="80"')}</div>
+    <span class="lbl2">Colors</span>
+    <div class="colors"><label><input type="color" data-p="c1" value="${hex(S.c1)}">Main color</label><label><input type="color" data-p="c2" value="${hex(S.c2)}">Accent color (slogan)</label></div>
+    <span class="lbl2">Font style</span>
+    <div class="fonts">${Object.entries(FONTS).map(([k, [ff, d]]) => `<button class="fontbtn${S.font === k ? " on" : ""}" data-set="font" data-val="${k}"><span class="s" style="font-family:${ff}">${has(S.bName) ? esc(S.bName.slice(0, 10)) : "Aa"}</span><b>${k}</b><br><small>${d}</small></button>`).join("")}</div>
+    ${imgSlot("logo", "Your logo", "make it in Canva or on paper, then upload a picture or screenshot of it")}
+    ${area("logoDesc", "Describe your logo and what its symbol, shape, or colors mean", "", 2)}
+    <h3>Does your brand fit? Connect each element</h3>
+    ${area("align1", "How do your name and slogan connect to your mission, vision, or value proposition?", "", 2)}
+    ${area("align2", "Why do your colors and font style fit your target customer and brand personality?", has(words().join("")) ? `your brand words: ${esc(words().join(", "))}` : "", 2)}
+    ${area("align3", "How does your logo help you stand apart from competitors?", S.rivals.length ? `your competitors: ${esc(S.rivals.join(", "))}` : "", 2)}
+    ${area("tm", "Name check (optional): did you search to see if another business already uses your name?", "try a web search and the USPTO trademark search at uspto.gov", 2)}${nav()}`,
+
+  btest: () => { const t = btTotal(), pa = pct(S.bt.a, t), pb = pct(S.bt.b, t);
+    return `<div class="eyebrow">Brand · Station 8</div><h2>Brand Test</h2>
+    <p class="lead">Use hypothesis testing to make one branding decision. Make two options for one brand element, show both to target customers, and count which one they pick.</p>
+    <span class="lbl2">Which element will you test?</span>
+    <div class="chips">${["Name", "Slogan", "Logo", "Colors", "Font style"].map((s) => chip("bElement", s)).join("")}</div>
+    ${area("bHyp", "Your branding hypothesis", "If our brand uses [option], then target customers will [prefer it / remember it / trust it] more because [reason tied to your mission or value proposition]", 2)}
+    <div class="grid2">${area("bA", "Option A", "describe it, or paste the exact name or slogan", 2)}${area("bB", "Option B", "", 2)}</div>
+    <h3>Results</h3>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Choice</th><th>People who picked it</th><th>Share</th></tr></thead><tbody>
+      <tr><td>Option A</td><td>${small("bt.a", "People who chose A")}</td><td id="pA">${f1(pa)}</td></tr>
+      <tr><td>Option B</td><td>${small("bt.b", "People who chose B")}</td><td id="pB">${f1(pb)}</td></tr>
+      <tr><td>Neither / no preference</td><td>${small("bt.neither", "People with no preference")}</td><td id="pN">${f1(pct(S.bt.neither, t))}</td></tr>
+      <tr><td><b>Total</b></td><td id="bTot"><b>${t}</b></td><td></td></tr></tbody></table></div>
+    <div id="bChart">${brandChart()}</div>
+    <p id="bWin" style="margin-top:8px;font-weight:700">${brandWinner()}</p>
+    ${text("bMatch", "How did your testers match your target customer? (optional)")}
+    ${area("bNotes", "Why did people choose what they chose? (optional)", "quotes and reasons", 2)}
+    <h3>Verdict and branding decision</h3>
+    ${verdicts("bVerdict")}
+    ${area("bDecision", "What branding decision did you make because of this test, and what evidence supports it?", "e.g., \"We kept the name SnackDash: 14 of 20 athletes (70%) chose it over FuelUp and said it sounded fast.\"", 3)}
+    ${tip("AP Exam connection", "Your project must show how hypothesis testing influenced a branding decision. Be ready to explain how a brand identity connects to the value proposition or vision, like quick delivery → a brand that conveys movement or urgency.", "ap")}${nav()}`; },
+
+  review: () => {
+    const missing = STATIONS.slice(0, -1).map((s, i) => (done(i) ? null : s.name)).filter(Boolean);
+    return `<div class="eyebrow">Wrap-up</div><h2>Review and Submit</h2>
+      ${missing.length ? tip("Almost there", "Finish these stations before you submit: <b>" + missing.map(esc).join(", ") + "</b>.") : tip("Lab complete", "Every station is done. Add your name and period, then save your PDF.")}
+      <div class="who noprint">${text("name", "Name")}${text("period", "Period")}</div>
+      <div class="nav noprint"><button class="btn ghost" id="prevBtn">← Back</button><span><button class="btn ghost" id="resetBtn">Start over</button> <button class="btn" id="printBtn">Print / Save as PDF</button></span></div>
+      <p class="noprint" id="printNote" style="color:var(--rose)" hidden>Type your name before saving your PDF.</p>
+      <div id="reviewBody">${reviewBody()}</div>`;
+  },
+};
+// "SnackDash Co." + "SnackDash" reads as "SnackDash Co."; otherwise "Acme's SnackDash".
+function vpBuilt() {
+  const b = (v, ph) => (has(v) ? esc(v.trim()) : `<span class="blank">[${ph}]</span>`);
+  const who = has(S.vpWho) && has(S.product) && !S.vpWho.toLowerCase().includes(S.product.trim().toLowerCase()) ? `${esc(S.vpWho.trim())}'s ${esc(S.product.trim())}` : b(S.vpWho, "company");
+  return `For ${b(S.vpFor, "customer")} who ${b(S.vpProblem, "problem")}, ${who} ${b(S.vpBenefit, "benefit")}. Unlike ${b(S.vpAlt, "alternative")}, ${b(S.vpBetter, "why it's better")}.`;
+}
+function mustMsg() { const m = musts().length; return m === 0 ? "🚩 Mark at least one must-have feature." : m > 3 ? `⚠️ ${m} must-haves is a lot for an MVP. Could any wait?` : `✅ ${m} must-have feature${m > 1 ? "s" : ""}. Nice and minimal.`; }
+function meter() {
+  const r = fitRate(), th = thPct();
+  if (!isFinite(r)) return `<div class="meter none">Enter your numbers to compare them with your target${isFinite(th) ? ` (${f1(th)})` : ""}.</div>`;
+  if (!isFinite(th)) return `<div class="meter none">Your result: ${f1(r)}. Set your success target on the Fit Test Plan to compare.</div>`;
+  return r >= th ? `<div class="meter met">✅ ${f1(r)} showed value. That meets your target of ${f1(th)}.</div>` : `<div class="meter miss">❌ ${f1(r)} showed value. That's below your target of ${f1(th)}.</div>`;
+}
+function abWinner() {
+  const ra = pct(S.ab.aYes, S.ab.aN), rb = pct(S.ab.bYes, S.ab.bN);
+  if (!isFinite(ra) || !isFinite(rb)) return "Fill in both rows to compare.";
+  if (Math.abs(ra - rb) < 0.05) return "It's a tie.";
+  return ra > rb ? `Your MVP (A) won by ${(ra - rb).toFixed(1)} percentage points.` : `Version B won by ${(rb - ra).toFixed(1)} percentage points.`;
+}
+function brandChart() {
+  const t = btTotal(), short = (v, d) => (has(v) ? `${d}: ${v.trim().split(/\s*\n/)[0].slice(0, 40)}` : d);
+  const rows = [[short(S.bA, "Option A"), num(S.bt.a), "var(--brand)"], [short(S.bB, "Option B"), num(S.bt.b), "var(--blue)"], ["Neither / no preference", num(S.bt.neither), "var(--muted)"]];
+  const top = Math.max(...rows.slice(0, 2).map((r) => (isFinite(r[1]) ? r[1] : 0)));
+  const body = t > 0 ? rows.map(([l, n, c], i) => { const v = isFinite(n) ? n : 0, p = pct(v, t);
+      return `<div class="brow${i < 2 && v === top && v > 0 && num(S.bt.a) !== num(S.bt.b) ? " win" : ""}"><span class="lab" title="${esc(l)}">${esc(l)}</span><span class="track"><span class="fill" style="width:${isFinite(p) ? p : 0}%;background:${c}"></span></span><span class="v">${v} (${f1(p)})</span></div>`; }).join("")
+    : '<p class="none">Enter your counts and your graph will appear here.</p>';
+  return `<div class="bchart" role="img" aria-label="Bar graph of brand test results"><div class="t">${has(S.bElement) ? esc(S.bElement) : "Brand"} test: which option did people pick? <small>${t > 0 ? `${t} people` : ""}</small></div>${body}</div>`;
+}
+function brandWinner() {
+  const a = num(S.bt.a), b = num(S.bt.b), t = btTotal();
+  if (!(t > 0) || !isFinite(a) || !isFinite(b)) return "Enter how many people picked each option.";
+  if (a === b) return "It's a tie between A and B.";
+  const w = a > b ? "A" : "B", n = Math.max(a, b);
+  return `Option ${w} won: ${n} of ${t} people (${f1(pct(n, t))}).`;
+}
+
+function reviewBody() {
+  const sec = (title, rows) => `<h3>${title}</h3><dl class="review">${rows.map(([l, v, raw]) => `<dt>${esc(l)}</dt><dd>${raw ? v : has(v) ? esc(v) : '<span class="missing">Missing</span>'}</dd>`).join("")}</dl>`;
+  const opt = (v) => (has(v) ? v : "(optional)");
+  const pic = (k, alt) => (safeImg(S.img[k]) ? [alt, `<img class="rimg" src="${safeImg(S.img[k])}" alt="${esc(alt)}">`, true]
+    : [alt, k === "mvp" ? (has(S.mvpLink) ? "(no picture; see link below)" : "") : "(no picture; see logo meaning below)"]);
+  const feats = S.features.filter((f) => has(f.t));
+  const th = `${S.thYes || "?"} of ${S.thN || "?"} people${isFinite(thPct()) ? ` (${f1(thPct())})` : ""}`;
+  const plan = isAB() ? [["Version A (MVP)", S.abA], ["Version B", S.abB], ["The one difference", S.abDiff], ["Response counted", S.abMeasure]]
+    : [["How I showed the MVP", S.show], ...S.fq.filter(has).map((q, i) => [`Question ${i + 1}`, q])];
+  const res = isAB() ? [["Version A results", has(S.ab.aN) ? `${S.ab.aYes} of ${S.ab.aN} (${f1(pct(S.ab.aYes, S.ab.aN))})` : ""], ["Version B results", has(S.ab.bN) ? `${S.ab.bYes} of ${S.ab.bN} (${f1(pct(S.ab.bYes, S.ab.bN))})` : ""], ["Outcome", isFinite(pct(S.ab.aYes, S.ab.aN)) ? abWinner() : ""]]
+    : [["Result", has(S.rN) ? `${S.rYes} of ${S.rN} people (${f1(pct(S.rYes, S.rN))}) ${has(S.signal) ? S.signal.toLowerCase() : "showed value"}` : ""]];
+  const t = btTotal();
+  return `<h2 style="font-size:22px;margin-top:6px">Product: minimum viable product (MVP)</h2>` +
+    sec("My MVP", [["Product", S.product], ["Target customer", S.customer], ["Problem it solves", S.problem],
+      ["Must-have features", feats.filter((f) => f.must).map((f) => "• " + f.t).join("\n")], ["Saved for later", feats.filter((f) => !f.must).map((f) => "• " + f.t).join("\n") || "(none)"],
+      ["MVP format", S.format], ["Description", S.mvpDesc], pic("mvp", "Picture of my MVP"), ["Link", opt(S.mvpLink)], ["What I left out and why", S.leftOut], ["The question my MVP answers", S.mvpQ]]) +
+    sec("Value proposition", [["1. Who we are", S.vpWho], ["2. Who it's for", S.vpFor], ["3. Problem it solves", S.vpProblem], ["Main benefit", S.vpBenefit], ["Main alternative", S.vpAlt], ["4. Why it's better", S.vpBetter], ["Final value proposition", S.vpFinal]]) +
+    `<h2 style="font-size:22px;margin-top:22px">Assessment of product-market fit (hypothesis test)</h2>` +
+    sec("Plan", [["Fit hypothesis", S.fitHyp], ["Signal of value", `${S.signal}${has(S.signalDetail) ? ": " + S.signalDetail : ""}`], ["Success target (set before testing)", has(S.thN) ? th : ""], ["Why that target", S.thWhy], ["Method", S.method], ["Who I tested with", S.matchWho], ...plan]) +
+    sec("Results and decision", [...res, ["Met my target?", isFinite(fitRate()) && isFinite(thPct()) ? (fitRate() >= thPct() ? "Yes" : "No") : ""], ["What people did and said", S.rNotes], ["Quotes", opt(S.rQuotes)],
+      ["Verdict", VERDICT[S.fitVerdict] || ""], ["Evidence", S.fitEvidence], ["Product-market fit assessment", S.fitProfit], ["Revision plan", S.revisions]]) +
+    `<h2 style="font-size:22px;margin-top:22px">Brand identity</h2>` +
+    sec("Foundation", [["Mission", S.mission], ["Vision", S.vision], ["Brand words", words().join(", ")], ["Brand personality", PERS.map(([k, l, r]) => { const v = +S.pers[k]; return v < 40 ? l : v > 60 ? r : `between ${l.toLowerCase()} and ${r.toLowerCase()}`; }).join(" · ")]]) +
+    sec("Brand kit", [["Brand preview", brandCard(), true], ["Brand name", S.bName], ["Slogan", S.slogan], ["Colors", `Main ${hex(S.c1)} · Accent ${hex(S.c2)}`], ["Font style", S.font], pic("logo", "Logo"), ["Logo meaning", S.logoDesc],
+      ["Name and slogan fit", S.align1], ["Colors and font fit", S.align2], ["How the logo stands apart", S.align3], ["Name check", opt(S.tm)]]) +
+    sec("How hypothesis testing influenced a branding decision", [["Element tested", S.bElement], ["Branding hypothesis", S.bHyp], ["Option A", S.bA], ["Option B", S.bB],
+      ["Results", t > 0 ? `A: ${S.bt.a || 0} · B: ${S.bt.b || 0} · Neither: ${S.bt.neither || 0} (total ${t}). ${brandWinner()}` : ""], ["Results graph", t > 0 ? brandChart() : "", t > 0], ["Testers", opt(S.bMatch)], ["Why people chose", opt(S.bNotes)], ["Verdict", VERDICT[S.bVerdict] || ""], ["Branding decision", S.bDecision]]) +
+    sec("Concept checks", [["Score", `${totalScore()} / ${totalQs}`]]);
+}
+
+/* ---------- render and wiring ---------- */
+function render() { renderTabs(); $("station").innerHTML = VIEWS[STATIONS[S.station].id](); wire(); renderSide(); }
+function setPath(path, v) { const parts = path.split("."); let o = S; for (let i = 0; i < parts.length - 1; i++) o = o[parts[i]]; o[parts[parts.length - 1]] = v; }
+function live(path) {
+  const box = $("station"), q = (s) => box.querySelector(s);
+  if (/^features\./.test(path)) { const f = q("#mustFlag"); if (f) { f.textContent = mustMsg(); f.className = "flag " + (musts().length > 3 ? "warn" : musts().length ? "ok" : "bad"); } }
+  if (/^vp/.test(path) || path === "product") {
+    const p = q("#vpPreview"); if (p) p.innerHTML = vpBuilt();
+    const c = q("#vpChecks"); if (c) c.innerHTML = vpChecks().map(([l, m]) => `<li class="flag ${l}">${flagIcon(l)}${esc(m)}</li>`).join("");
+  }
+  if (path === "thYes" || path === "thN") { const o = q("#thOut"), f = q("#thFlag"); if (o) o.textContent = isFinite(thPct()) ? `= ${f1(thPct())}` : ""; if (f) { const bad = num(S.thYes) > num(S.thN); f.className = "flag " + (bad ? "bad" : ""); f.textContent = bad ? "🚩 The first number can't be bigger than the second." : ""; } }
+  if (/^(rN|rYes|ab\.)/.test(path)) { const m = q("#meter"); if (m) m.innerHTML = meter(); if (q("#rA")) { q("#rA").textContent = f1(pct(S.ab.aYes, S.ab.aN)); q("#rB").textContent = f1(pct(S.ab.bYes, S.ab.bN)); q("#abWin").textContent = abWinner(); } }
+  if (/^bt\./.test(path)) { const t = btTotal(); q("#pA").textContent = f1(pct(S.bt.a, t)); q("#pB").textContent = f1(pct(S.bt.b, t)); q("#pN").textContent = f1(pct(S.bt.neither, t)); q("#bTot").innerHTML = `<b>${t}</b>`; q("#bWin").textContent = brandWinner(); q("#bChart").innerHTML = brandChart(); }
+  if (/^(bA|bB)$/.test(path)) { const c = q("#bChart"); if (c) c.innerHTML = brandChart(); }
+  if (["bName", "slogan", "c1", "c2"].includes(path) || /^words\./.test(path)) {
+    const w = q("#cardWrap"); if (w) w.innerHTML = brandCard();
+    const f = q("#cflag"); if (f) f.outerHTML = brandCardFlag();
+    if (path === "bName") box.querySelectorAll(".fontbtn .s").forEach((s) => (s.textContent = has(S.bName) ? S.bName.slice(0, 10) : "Aa"));
+  }
+}
+function wire() {
+  const box = $("station");
+  box.querySelectorAll("[data-p]").forEach((el) => el.addEventListener(el.tagName === "SELECT" ? "change" : "input", () => {
+    setPath(el.dataset.p, el.type === "range" ? +el.value : el.value); save(); renderSide(); live(el.dataset.p);
+    if (el.dataset.bias) { const b = biasCheck(el.value), f = box.querySelector(`[data-flag="${el.dataset.bias}"]`); if (f) { f.className = "flag " + b.level; f.textContent = flagIcon(b.level) + b.msg; } }
+    if (el.dataset.p === "name") { const n = $("printNote"); if (n) n.hidden = true; }
+  }));
+  box.querySelectorAll("[data-set]").forEach((b) => (b.onclick = () => { setPath(b.dataset.set, b.dataset.val); save(); render(); }));
+  box.querySelectorAll("[data-game]").forEach((b) => (b.onclick = () => { const v = b.dataset.val; S[b.dataset.game][b.dataset.i] = /^\d+$/.test(v) ? +v : v; save(); render(); }));
+  box.querySelectorAll("[data-must]").forEach((b) => (b.onclick = () => { const f = S.features[+b.dataset.must]; f.must = !f.must; save(); render(); }));
+  box.querySelectorAll("[data-imgclear]").forEach((b) => (b.onclick = () => { storeImg(b.dataset.imgclear, ""); render(); }));
+  box.querySelectorAll("[data-upload]").forEach((i) => (i.onchange = () => handleUpload(i)));
+  const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  on("importBtn", importEarlier);
+  on("addFeat", () => { S.features.push({ t: "", must: false }); save(); render(); });
+  on("addQ", () => { S.fq.push(""); save(); render(); });
+  on("useBuilder", () => { const p = $("vpPreview"); if (!p || p.querySelector(".blank")) { p.scrollIntoView({ block: "center" }); return; } S.vpFinal = p.textContent.trim(); save(); render(); });
+  on("toPlan", () => go(3));
+  on("prevBtn", () => go(S.station - 1));
+  on("nextBtn", () => go(S.station + 1));
+  on("printBtn", () => {
+    if (!has(S.name)) { $("printNote").hidden = false; box.querySelector('[data-p="name"]').focus(); return; }
+    $("reviewPrint").innerHTML = `<p class="print-only"><b>${esc(S.name)}</b>${has(S.period) ? " · Period " + esc(S.period.replace(/^period\s*/i, "")) : ""} · MVP and Brand Lab (Business Canvas Project, Topic 2.4) · ${esc(new Date().toLocaleDateString())}</p>` + reviewBody();
+    printWithFileName(S.name, S.period, "MVP and Brand Lab");
+  });
+  const rs = $("resetBtn"); if (rs) rs.onclick = () => {
+    if (rs.dataset.armed) { try { localStorage.removeItem(KEY); } catch (e) {} S = blank(); render(); return; }
+    rs.dataset.armed = "1"; rs.textContent = "Click again to erase everything";
+    setTimeout(() => { if (rs.isConnected) { delete rs.dataset.armed; rs.textContent = "Start over"; } }, 4000);
+  };
+}
+// Chrome uses the page title as the default PDF file name, so set it just for the print.
+function printWithFileName(name, period, label) {
+  const clean = (s) => String(s || "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
+  const d = new Date(), date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const p = clean(period);
+  const parts = [clean(name), p && (/^\d+$/.test(p) ? "Period " + p : p), label, date].filter(Boolean);
+  const old = document.title; document.title = parts.join(" - ");
+  addEventListener("afterprint", () => { document.title = old; }, { once: true });
+  window.print();
+}
+render();
+</script>
